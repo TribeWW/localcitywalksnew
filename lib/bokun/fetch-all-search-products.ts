@@ -5,11 +5,14 @@
  */
 
 import { createBokunUrl, generateBokunHeaders } from "@/lib/bokun";
+import { toBokunProductIdDigits } from "@/lib/bokun/bokun-product-id";
 import type { BokunProduct, BokunSearchResponse } from "@/types/bokun";
 
 /** Page size for full-catalog Bokun crawls (cron + explore cold rebuild). */
 export const BOKUN_SEARCH_PAGE_SIZE = 100;
 export const BOKUN_SEARCH_MAX_PAGES = 500;
+/** Stable sort for offset paging so catalog crawls do not drift between pages. */
+export const BOKUN_CATALOG_SORT_FIELD = "TITLE";
 const BOKUN_SEARCH_TIMEOUT_MS = 12_000;
 
 export type FetchBokunSearchPageResult =
@@ -19,6 +22,57 @@ export type FetchBokunSearchPageResult =
 export type FetchAllBokunSearchProductsResult =
   | { ok: true; products: BokunProduct[] }
   | { ok: false; error: string };
+
+function normalizeCatalogProductId(product: BokunProduct): string {
+  return toBokunProductIdDigits(product.id) ?? String(product.id ?? "");
+}
+
+type DedupeProductsByIdResult = {
+  products: BokunProduct[];
+  /** Repeated product ids only (not nullish / empty-id rows). */
+  duplicatesDropped: number;
+  nullishDropped: number;
+  invalidIdDropped: number;
+};
+
+/**
+ * Keeps the first occurrence of each product id (normalized digits).
+ * Skips null/undefined rows so a malformed API item cannot abort the crawl.
+ */
+function dedupeProductsById(
+  products: ReadonlyArray<BokunProduct | null | undefined>,
+): DedupeProductsByIdResult {
+  const seen = new Set<string>();
+  const unique: BokunProduct[] = [];
+  let duplicatesDropped = 0;
+  let nullishDropped = 0;
+  let invalidIdDropped = 0;
+
+  for (const product of products) {
+    if (product == null) {
+      nullishDropped += 1;
+      continue;
+    }
+    const id = normalizeCatalogProductId(product);
+    if (!id) {
+      invalidIdDropped += 1;
+      continue;
+    }
+    if (seen.has(id)) {
+      duplicatesDropped += 1;
+      continue;
+    }
+    seen.add(id);
+    unique.push(product);
+  }
+
+  return {
+    products: unique,
+    duplicatesDropped,
+    nullishDropped,
+    invalidIdDropped,
+  };
+}
 
 /**
  * Fetches one page from Bokun `POST /activity.json/search`.
@@ -47,7 +101,7 @@ export async function fetchBokunSearchPageRaw(
     } = {
       page: Math.max(1, Math.floor(page)),
       pageSize,
-      sortField: "BEST_SELLING_GLOBAL",
+      sortField: BOKUN_CATALOG_SORT_FIELD,
     };
     if (countryCode) {
       body.facetFilters = [
@@ -99,6 +153,7 @@ export async function fetchBokunSearchPageRaw(
 
 /**
  * Loads the full Bokun search catalog (all countries) by paging until exhausted.
+ * Dedupes by product id so unstable ranking cannot inflate the snapshot.
  *
  * @returns All products from the search API, or an error when a page fetch fails
  */
@@ -144,5 +199,32 @@ export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearch
     }
   }
 
-  return { ok: true, products };
+  const {
+    products: unique,
+    duplicatesDropped,
+    nullishDropped,
+    invalidIdDropped,
+  } = dedupeProductsById(products);
+
+  if (
+    typeof totalHits === "number" &&
+    (unique.length !== totalHits ||
+      duplicatesDropped > 0 ||
+      nullishDropped > 0 ||
+      invalidIdDropped > 0)
+  ) {
+    console.warn(
+      "[Bokun search] Catalog crawl drift: unique product count differs from totalHits",
+      {
+        uniqueCount: unique.length,
+        totalHits,
+        duplicatesDropped,
+        nullishDropped,
+        invalidIdDropped,
+        rawCount: products.length,
+      },
+    );
+  }
+
+  return { ok: true, products: unique };
 }

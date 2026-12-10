@@ -188,9 +188,10 @@ async function getOrBuildExploreCatalogSnapshot(): Promise<ExploreSnapshotBuildR
 }
 
 /**
- * Provide a deduplicated, alphabetically sorted array of CityCardData for the
- * given country filter and sort direction, using the durable snapshot (L1 /
- * Redis) and rebuilding from Bokun only on miss.
+ * Provide an alphabetically sorted array of CityCardData for the given country
+ * filter and sort direction, using the durable snapshot (L1 / Redis) and
+ * rebuilding from Bokun only on miss. Product-id dedupe happens in the Bokun
+ * full-catalog fetch before the snapshot is written.
  *
  * @param countryCodes - Optional ISO country codes to filter; empty/null = all
  * @param sortAscending - `true` for A→Z, `false` for Z→A
@@ -256,7 +257,8 @@ export async function getExploreCatalogPage(
 }
 
 /**
- * Returns the full deduplicated explore catalog for structured data (ItemList JSON-LD).
+ * Returns the full explore catalog for structured data (ItemList JSON-LD).
+ * Rows are already id-deduped at Bokun fetch time.
  *
  * Unlike {@link getExploreCatalogPage}, this returns every tour row — not a single page slice.
  */

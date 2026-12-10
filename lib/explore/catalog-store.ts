@@ -13,8 +13,8 @@ import { z } from "zod";
 
 import type { CityCardData } from "@/types/bokun";
 
-/** KV key for the full explore listing snapshot (v2 includes warm display prices). */
-export const EXPLORE_CATALOG_SNAPSHOT_KEY = "explore:catalog:v2";
+/** KV key for the full explore listing snapshot (v3: TITLE crawl + id dedupe). */
+export const EXPLORE_CATALOG_SNAPSHOT_KEY = "explore:catalog:v3";
 
 /** Per-request timeout so explore reads/writes cannot hang on a stuck Upstash call. */
 const EXPLORE_CATALOG_REDIS_TIMEOUT_MS = 3_000;
