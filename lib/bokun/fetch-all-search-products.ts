@@ -8,11 +8,18 @@ import { createBokunUrl, generateBokunHeaders } from "@/lib/bokun";
 import { toBokunProductIdDigits } from "@/lib/bokun/bokun-product-id";
 import type { BokunProduct, BokunSearchResponse } from "@/types/bokun";
 
-/** Page size for full-catalog Bokun crawls (cron + explore cold rebuild). */
+/** Probe / fallback page size for full-catalog Bokun crawls. */
 export const BOKUN_SEARCH_PAGE_SIZE = 100;
 export const BOKUN_SEARCH_MAX_PAGES = 500;
-/** Stable sort for offset paging so catalog crawls do not drift between pages. */
+/**
+ * When totalHits is at most this size, re-fetch page 1 in one request to avoid
+ * offset pagination drift across pages.
+ */
+export const BOKUN_SEARCH_SINGLE_FETCH_MAX = 500;
+/** Stable sort for catalog crawls (primary pass). */
 export const BOKUN_CATALOG_SORT_FIELD = "TITLE";
+/** Second-pass sort used only to surface products missed by the primary crawl. */
+export const BOKUN_CATALOG_RECOVERY_SORT_FIELD = "BEST_SELLING_GLOBAL";
 const BOKUN_SEARCH_TIMEOUT_MS = 12_000;
 
 export type FetchBokunSearchPageResult =
@@ -22,6 +29,8 @@ export type FetchBokunSearchPageResult =
 export type FetchAllBokunSearchProductsResult =
   | { ok: true; products: BokunProduct[] }
   | { ok: false; error: string };
+
+type CatalogRow = BokunProduct | null | undefined;
 
 function normalizeCatalogProductId(product: BokunProduct): string {
   return toBokunProductIdDigits(product.id) ?? String(product.id ?? "");
@@ -40,7 +49,7 @@ type DedupeProductsByIdResult = {
  * Skips null/undefined rows so a malformed API item cannot abort the crawl.
  */
 function dedupeProductsById(
-  products: ReadonlyArray<BokunProduct | null | undefined>,
+  products: ReadonlyArray<CatalogRow>,
 ): DedupeProductsByIdResult {
   const seen = new Set<string>();
   const unique: BokunProduct[] = [];
@@ -74,17 +83,46 @@ function dedupeProductsById(
   };
 }
 
+function finalizeCatalog(
+  raw: ReadonlyArray<CatalogRow>,
+  totalHits: number | undefined,
+): FetchAllBokunSearchProductsResult {
+  const stats = dedupeProductsById(raw);
+  if (
+    typeof totalHits === "number" &&
+    (stats.products.length !== totalHits ||
+      stats.duplicatesDropped > 0 ||
+      stats.nullishDropped > 0 ||
+      stats.invalidIdDropped > 0)
+  ) {
+    console.warn(
+      "[Bokun search] Catalog crawl drift: unique product count differs from totalHits",
+      {
+        uniqueCount: stats.products.length,
+        totalHits,
+        duplicatesDropped: stats.duplicatesDropped,
+        nullishDropped: stats.nullishDropped,
+        invalidIdDropped: stats.invalidIdDropped,
+        rawCount: raw.length,
+      },
+    );
+  }
+  return { ok: true, products: stats.products };
+}
+
 /**
  * Fetches one page from Bokun `POST /activity.json/search`.
  *
  * @param page - 1-based page number
  * @param pageSize - Items per page
  * @param countryCode - Optional ISO2 country filter
+ * @param sortField - Bokun sort field (defaults to catalog TITLE)
  */
 export async function fetchBokunSearchPageRaw(
   page: number,
   pageSize: number,
   countryCode?: string,
+  sortField: string = BOKUN_CATALOG_SORT_FIELD,
 ): Promise<FetchBokunSearchPageResult> {
   try {
     const url = createBokunUrl("/activity.json/search");
@@ -101,7 +139,7 @@ export async function fetchBokunSearchPageRaw(
     } = {
       page: Math.max(1, Math.floor(page)),
       pageSize,
-      sortField: BOKUN_CATALOG_SORT_FIELD,
+      sortField,
     };
     if (countryCode) {
       body.facetFilters = [
@@ -152,41 +190,45 @@ export async function fetchBokunSearchPageRaw(
 }
 
 /**
- * Loads the full Bokun search catalog (all countries) by paging until exhausted.
- * Dedupes by product id so unstable ranking cannot inflate the snapshot.
- *
- * @returns All products from the search API, or an error when a page fetch fails
+ * Appends paged search results into `raw` until unique ids cover totalHits
+ * (or pages end).
  */
-export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearchProductsResult> {
-  const products: BokunProduct[] = [];
-  let totalHits: number | undefined;
-  let page = 1;
+async function appendPagedCatalog(options: {
+  raw: CatalogRow[];
+  pageSize: number;
+  sortField: string;
+  startPage: number;
+  totalHits?: number;
+}): Promise<{ ok: true } | { ok: false; error: string }> {
+  let page = Math.max(1, options.startPage);
 
-  while (true) {
+  while (page <= BOKUN_SEARCH_MAX_PAGES) {
+    const currentUnique = dedupeProductsById(options.raw).products.length;
+    if (
+      typeof options.totalHits === "number" &&
+      currentUnique >= options.totalHits
+    ) {
+      return { ok: true };
+    }
+
     const res = await fetchBokunSearchPageRaw(
       page,
-      BOKUN_SEARCH_PAGE_SIZE,
+      options.pageSize,
       undefined,
+      options.sortField,
     );
     if (!res.ok) {
       return { ok: false, error: res.error };
     }
 
-    if (page === 1) {
-      totalHits = res.totalHits;
+    if (res.items.length === 0) {
+      return { ok: true };
     }
 
-    products.push(...res.items);
+    options.raw.push(...res.items);
 
-    if (
-      res.items.length === 0 ||
-      (typeof totalHits === "number" &&
-        page * BOKUN_SEARCH_PAGE_SIZE >= totalHits)
-    ) {
-      break;
-    }
-    if (res.items.length < BOKUN_SEARCH_PAGE_SIZE) {
-      break;
+    if (res.items.length < options.pageSize) {
+      return { ok: true };
     }
 
     page += 1;
@@ -195,36 +237,102 @@ export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearch
         "[Bokun search] Stopped fetch after max pages safety cap",
         BOKUN_SEARCH_MAX_PAGES,
       );
-      break;
+      return { ok: true };
     }
   }
 
-  const {
-    products: unique,
-    duplicatesDropped,
-    nullishDropped,
-    invalidIdDropped,
-  } = dedupeProductsById(products);
+  return { ok: true };
+}
+
+/**
+ * Loads the full Bokun search catalog (all countries).
+ *
+ * Prefer a single page-1 request sized to totalHits (avoids offset drift).
+ * If that under-delivers, merge a BEST_SELLING_GLOBAL recovery pass so missing
+ * products can still surface.
+ *
+ * @returns All products from the search API, or an error when a page fetch fails
+ */
+export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearchProductsResult> {
+  const probe = await fetchBokunSearchPageRaw(
+    1,
+    BOKUN_SEARCH_PAGE_SIZE,
+    undefined,
+    BOKUN_CATALOG_SORT_FIELD,
+  );
+  if (!probe.ok) {
+    return { ok: false, error: probe.error };
+  }
+
+  const totalHits = probe.totalHits;
+  const raw: CatalogRow[] = [];
+
+  const fitsInOneShot =
+    typeof totalHits === "number" &&
+    totalHits > 0 &&
+    totalHits <= BOKUN_SEARCH_SINGLE_FETCH_MAX;
+
+  if (fitsInOneShot && totalHits <= BOKUN_SEARCH_PAGE_SIZE) {
+    raw.push(...probe.items);
+    return finalizeCatalog(raw, totalHits);
+  }
+
+  if (fitsInOneShot) {
+    const oneShot = await fetchBokunSearchPageRaw(
+      1,
+      totalHits,
+      undefined,
+      BOKUN_CATALOG_SORT_FIELD,
+    );
+    if (!oneShot.ok) {
+      return { ok: false, error: oneShot.error };
+    }
+    raw.push(...oneShot.items);
+
+    if (dedupeProductsById(raw).products.length < totalHits) {
+      const recovery = await appendPagedCatalog({
+        raw,
+        pageSize: BOKUN_SEARCH_PAGE_SIZE,
+        sortField: BOKUN_CATALOG_RECOVERY_SORT_FIELD,
+        startPage: 1,
+        totalHits,
+      });
+      if (!recovery.ok) {
+        return recovery;
+      }
+    }
+
+    return finalizeCatalog(raw, totalHits);
+  }
+
+  // Catalog larger than the one-shot cap: page with TITLE, then recover if short.
+  raw.push(...probe.items);
+  const primary = await appendPagedCatalog({
+    raw,
+    pageSize: BOKUN_SEARCH_PAGE_SIZE,
+    sortField: BOKUN_CATALOG_SORT_FIELD,
+    startPage: 2,
+    totalHits,
+  });
+  if (!primary.ok) {
+    return primary;
+  }
 
   if (
     typeof totalHits === "number" &&
-    (unique.length !== totalHits ||
-      duplicatesDropped > 0 ||
-      nullishDropped > 0 ||
-      invalidIdDropped > 0)
+    dedupeProductsById(raw).products.length < totalHits
   ) {
-    console.warn(
-      "[Bokun search] Catalog crawl drift: unique product count differs from totalHits",
-      {
-        uniqueCount: unique.length,
-        totalHits,
-        duplicatesDropped,
-        nullishDropped,
-        invalidIdDropped,
-        rawCount: products.length,
-      },
-    );
+    const recovery = await appendPagedCatalog({
+      raw,
+      pageSize: BOKUN_SEARCH_PAGE_SIZE,
+      sortField: BOKUN_CATALOG_RECOVERY_SORT_FIELD,
+      startPage: 1,
+      totalHits,
+    });
+    if (!recovery.ok) {
+      return recovery;
+    }
   }
 
-  return { ok: true, products: unique };
+  return finalizeCatalog(raw, totalHits);
 }
