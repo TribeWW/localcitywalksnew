@@ -76,6 +76,23 @@ describe("fetchAllBokunSearchProducts", () => {
     expect(body.sortField).toBe("TITLE");
   });
 
+  it("skips null rows and still dedupes valid products", async () => {
+    const fetchMock = vi.fn().mockResolvedValueOnce({
+      ok: true,
+      json: async () => ({
+        items: [null, product("1"), undefined, product("1"), product("2")],
+        totalHits: 5,
+      }),
+    });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchAllBokunSearchProducts();
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.products.map((p) => String(p.id))).toEqual(["1", "2"]);
+  });
+
   it("dedupes products that appear on overlapping pages", async () => {
     const pageOne = Array.from({ length: 100 }, (_, i) =>
       product(String(i + 1)),

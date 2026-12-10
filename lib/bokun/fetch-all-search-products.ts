@@ -29,12 +29,18 @@ function normalizeCatalogProductId(product: BokunProduct): string {
 
 /**
  * Keeps the first occurrence of each product id (normalized digits).
+ * Skips null/undefined rows so a malformed API item cannot abort the crawl.
  */
-function dedupeProductsById(products: BokunProduct[]): BokunProduct[] {
+function dedupeProductsById(
+  products: ReadonlyArray<BokunProduct | null | undefined>,
+): BokunProduct[] {
   const seen = new Set<string>();
   const unique: BokunProduct[] = [];
 
   for (const product of products) {
+    if (product == null) {
+      continue;
+    }
     const id = normalizeCatalogProductId(product);
     if (!id || seen.has(id)) {
       continue;
