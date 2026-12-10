@@ -20,6 +20,8 @@ export const BOKUN_SEARCH_SINGLE_FETCH_MAX = 500;
 export const BOKUN_CATALOG_SORT_FIELD = "TITLE";
 /** Second-pass sort used only to surface products missed by the primary crawl. */
 export const BOKUN_CATALOG_RECOVERY_SORT_FIELD = "BEST_SELLING_GLOBAL";
+/** Stop a pass after this many consecutive pages that add no new unique ids. */
+export const BOKUN_SEARCH_STAGNANT_PAGE_LIMIT = 2;
 const BOKUN_SEARCH_TIMEOUT_MS = 12_000;
 
 export type FetchBokunSearchPageResult =
@@ -189,9 +191,20 @@ export async function fetchBokunSearchPageRaw(
   }
 }
 
+function maxPagesForPass(totalHits: number | undefined, pageSize: number): number {
+  if (typeof totalHits === "number" && totalHits > 0) {
+    // Enough pages to cover totalHits, plus a small drift buffer — never 500.
+    return Math.min(
+      BOKUN_SEARCH_MAX_PAGES,
+      Math.ceil(totalHits / pageSize) + 2,
+    );
+  }
+  return BOKUN_SEARCH_MAX_PAGES;
+}
+
 /**
  * Appends paged search results into `raw` until unique ids cover totalHits
- * (or pages end).
+ * (or pages end / stagnate / hit the per-pass page cap).
  */
 async function appendPagedCatalog(options: {
   raw: CatalogRow[];
@@ -201,12 +214,15 @@ async function appendPagedCatalog(options: {
   totalHits?: number;
 }): Promise<{ ok: true } | { ok: false; error: string }> {
   let page = Math.max(1, options.startPage);
+  let pagesFetched = 0;
+  let stagnantPages = 0;
+  const maxPages = maxPagesForPass(options.totalHits, options.pageSize);
 
-  while (page <= BOKUN_SEARCH_MAX_PAGES) {
-    const currentUnique = dedupeProductsById(options.raw).products.length;
+  while (pagesFetched < maxPages) {
+    const uniqueBefore = dedupeProductsById(options.raw).products.length;
     if (
       typeof options.totalHits === "number" &&
-      currentUnique >= options.totalHits
+      uniqueBefore >= options.totalHits
     ) {
       return { ok: true };
     }
@@ -221,24 +237,45 @@ async function appendPagedCatalog(options: {
       return { ok: false, error: res.error };
     }
 
+    pagesFetched += 1;
+
     if (res.items.length === 0) {
       return { ok: true };
     }
 
     options.raw.push(...res.items);
+    const uniqueAfter = dedupeProductsById(options.raw).products.length;
+
+    if (uniqueAfter <= uniqueBefore) {
+      stagnantPages += 1;
+      if (stagnantPages >= BOKUN_SEARCH_STAGNANT_PAGE_LIMIT) {
+        console.warn(
+          "[Bokun search] Stopped page crawl: consecutive pages added no new unique products",
+          {
+            sortField: options.sortField,
+            stagnantPages,
+            uniqueCount: uniqueAfter,
+            totalHits: options.totalHits,
+          },
+        );
+        return { ok: true };
+      }
+    } else {
+      stagnantPages = 0;
+    }
 
     if (res.items.length < options.pageSize) {
       return { ok: true };
     }
 
     page += 1;
-    if (page > BOKUN_SEARCH_MAX_PAGES) {
-      console.warn(
-        "[Bokun search] Stopped fetch after max pages safety cap",
-        BOKUN_SEARCH_MAX_PAGES,
-      );
-      return { ok: true };
-    }
+  }
+
+  if (pagesFetched >= maxPages) {
+    console.warn(
+      "[Bokun search] Stopped fetch after per-pass page cap",
+      maxPages,
+    );
   }
 
   return { ok: true };

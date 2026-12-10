@@ -158,6 +158,37 @@ describe("fetchAllBokunSearchProducts", () => {
     );
   });
 
+  it("stops recovery after consecutive pages that add no new unique products", async () => {
+    const pageOne = Array.from({ length: 100 }, (_, i) =>
+      product(String(i + 1)),
+    );
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce({
+        ok: true,
+        json: async () => ({ items: pageOne, totalHits: 250 }),
+      })
+      .mockResolvedValueOnce({
+        ok: true,
+        // API caps pageSize — unique stays at 100
+        json: async () => ({ items: pageOne, totalHits: 250 }),
+      })
+      // Recovery pages keep returning the same full page of duplicates
+      .mockResolvedValue({
+        ok: true,
+        json: async () => ({ items: pageOne, totalHits: 250 }),
+      });
+    vi.stubGlobal("fetch", fetchMock);
+
+    const result = await fetchAllBokunSearchProducts();
+    expect(result.ok).toBe(true);
+    if (!result.ok) return;
+
+    expect(result.products).toHaveLength(100);
+    // probe + one-shot + at most a few stagnant recovery pages (not hundreds)
+    expect(fetchMock.mock.calls.length).toBeLessThan(8);
+  });
+
   it("warns when unique product count still differs from Bokun totalHits", async () => {
     const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const pageOne = Array.from({ length: 100 }, (_, i) =>
