@@ -5,11 +5,14 @@
  */
 
 import { createBokunUrl, generateBokunHeaders } from "@/lib/bokun";
+import { toBokunProductIdDigits } from "@/lib/bokun/bokun-product-id";
 import type { BokunProduct, BokunSearchResponse } from "@/types/bokun";
 
 /** Page size for full-catalog Bokun crawls (cron + explore cold rebuild). */
 export const BOKUN_SEARCH_PAGE_SIZE = 100;
 export const BOKUN_SEARCH_MAX_PAGES = 500;
+/** Stable sort for offset paging so catalog crawls do not drift between pages. */
+export const BOKUN_CATALOG_SORT_FIELD = "TITLE";
 const BOKUN_SEARCH_TIMEOUT_MS = 12_000;
 
 export type FetchBokunSearchPageResult =
@@ -19,6 +22,29 @@ export type FetchBokunSearchPageResult =
 export type FetchAllBokunSearchProductsResult =
   | { ok: true; products: BokunProduct[] }
   | { ok: false; error: string };
+
+function normalizeCatalogProductId(product: BokunProduct): string {
+  return toBokunProductIdDigits(product.id) ?? String(product.id ?? "");
+}
+
+/**
+ * Keeps the first occurrence of each product id (normalized digits).
+ */
+function dedupeProductsById(products: BokunProduct[]): BokunProduct[] {
+  const seen = new Set<string>();
+  const unique: BokunProduct[] = [];
+
+  for (const product of products) {
+    const id = normalizeCatalogProductId(product);
+    if (!id || seen.has(id)) {
+      continue;
+    }
+    seen.add(id);
+    unique.push(product);
+  }
+
+  return unique;
+}
 
 /**
  * Fetches one page from Bokun `POST /activity.json/search`.
@@ -47,7 +73,7 @@ export async function fetchBokunSearchPageRaw(
     } = {
       page: Math.max(1, Math.floor(page)),
       pageSize,
-      sortField: "BEST_SELLING_GLOBAL",
+      sortField: BOKUN_CATALOG_SORT_FIELD,
     };
     if (countryCode) {
       body.facetFilters = [
@@ -99,6 +125,7 @@ export async function fetchBokunSearchPageRaw(
 
 /**
  * Loads the full Bokun search catalog (all countries) by paging until exhausted.
+ * Dedupes by product id so unstable ranking cannot inflate the snapshot.
  *
  * @returns All products from the search API, or an error when a page fetch fails
  */
@@ -144,5 +171,23 @@ export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearch
     }
   }
 
-  return { ok: true, products };
+  const unique = dedupeProductsById(products);
+  const duplicatesDropped = products.length - unique.length;
+
+  if (
+    typeof totalHits === "number" &&
+    (unique.length !== totalHits || duplicatesDropped > 0)
+  ) {
+    console.warn(
+      "[Bokun search] Catalog crawl drift: unique product count differs from totalHits",
+      {
+        uniqueCount: unique.length,
+        totalHits,
+        duplicatesDropped,
+        rawCount: products.length,
+      },
+    );
+  }
+
+  return { ok: true, products: unique };
 }

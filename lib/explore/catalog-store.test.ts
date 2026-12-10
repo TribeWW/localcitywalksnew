@@ -4,7 +4,7 @@
  * Critical invariants:
  * - write persists listing + warm price fields (strips live rating enrichment)
  * - read round-trips a valid snapshot including display prices
- * - key is explore:catalog:v2
+ * - key is explore:catalog:v3
  * - missing Redis / missing key / invalid payload → null or false (null-safe)
  * - preview/staging skip Redis so they cannot read or overwrite the live snapshot
  */
@@ -76,8 +76,8 @@ describe("explore-catalog-store", () => {
     vi.unstubAllEnvs();
   });
 
-  it("uses the v2 catalog key", () => {
-    expect(EXPLORE_CATALOG_SNAPSHOT_KEY).toBe("explore:catalog:v2");
+  it("uses the v3 catalog key", () => {
+    expect(EXPLORE_CATALOG_SNAPSHOT_KEY).toBe("explore:catalog:v3");
   });
 
   describe("shouldUseExploreCatalogSnapshot", () => {
