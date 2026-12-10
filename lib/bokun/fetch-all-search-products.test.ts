@@ -77,6 +77,7 @@ describe("fetchAllBokunSearchProducts", () => {
   });
 
   it("skips null rows and still dedupes valid products", async () => {
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
     const fetchMock = vi.fn().mockResolvedValueOnce({
       ok: true,
       json: async () => ({
@@ -91,6 +92,17 @@ describe("fetchAllBokunSearchProducts", () => {
     if (!result.ok) return;
 
     expect(result.products.map((p) => String(p.id))).toEqual(["1", "2"]);
+    const warnPayload = (warnSpy.mock.calls[0] ?? []).find(
+      (arg): arg is Record<string, number> =>
+        typeof arg === "object" && arg !== null,
+    );
+    expect(warnPayload).toMatchObject({
+      uniqueCount: 2,
+      totalHits: 5,
+      duplicatesDropped: 1,
+      nullishDropped: 2,
+    });
+    warnSpy.mockRestore();
   });
 
   it("dedupes products that appear on overlapping pages", async () => {

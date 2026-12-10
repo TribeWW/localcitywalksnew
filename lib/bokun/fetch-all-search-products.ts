@@ -27,29 +27,51 @@ function normalizeCatalogProductId(product: BokunProduct): string {
   return toBokunProductIdDigits(product.id) ?? String(product.id ?? "");
 }
 
+type DedupeProductsByIdResult = {
+  products: BokunProduct[];
+  /** Repeated product ids only (not nullish / empty-id rows). */
+  duplicatesDropped: number;
+  nullishDropped: number;
+  invalidIdDropped: number;
+};
+
 /**
  * Keeps the first occurrence of each product id (normalized digits).
  * Skips null/undefined rows so a malformed API item cannot abort the crawl.
  */
 function dedupeProductsById(
   products: ReadonlyArray<BokunProduct | null | undefined>,
-): BokunProduct[] {
+): DedupeProductsByIdResult {
   const seen = new Set<string>();
   const unique: BokunProduct[] = [];
+  let duplicatesDropped = 0;
+  let nullishDropped = 0;
+  let invalidIdDropped = 0;
 
   for (const product of products) {
     if (product == null) {
+      nullishDropped += 1;
       continue;
     }
     const id = normalizeCatalogProductId(product);
-    if (!id || seen.has(id)) {
+    if (!id) {
+      invalidIdDropped += 1;
+      continue;
+    }
+    if (seen.has(id)) {
+      duplicatesDropped += 1;
       continue;
     }
     seen.add(id);
     unique.push(product);
   }
 
-  return unique;
+  return {
+    products: unique,
+    duplicatesDropped,
+    nullishDropped,
+    invalidIdDropped,
+  };
 }
 
 /**
@@ -177,12 +199,19 @@ export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearch
     }
   }
 
-  const unique = dedupeProductsById(products);
-  const duplicatesDropped = products.length - unique.length;
+  const {
+    products: unique,
+    duplicatesDropped,
+    nullishDropped,
+    invalidIdDropped,
+  } = dedupeProductsById(products);
 
   if (
     typeof totalHits === "number" &&
-    (unique.length !== totalHits || duplicatesDropped > 0)
+    (unique.length !== totalHits ||
+      duplicatesDropped > 0 ||
+      nullishDropped > 0 ||
+      invalidIdDropped > 0)
   ) {
     console.warn(
       "[Bokun search] Catalog crawl drift: unique product count differs from totalHits",
@@ -190,6 +219,8 @@ export async function fetchAllBokunSearchProducts(): Promise<FetchAllBokunSearch
         uniqueCount: unique.length,
         totalHits,
         duplicatesDropped,
+        nullishDropped,
+        invalidIdDropped,
         rawCount: products.length,
       },
     );
