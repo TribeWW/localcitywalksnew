@@ -14,6 +14,12 @@ import {
   SheetTitle,
   SheetTrigger,
 } from "@/components/ui/sheet";
+import {
+  Tooltip,
+  TooltipContent,
+  TooltipProvider,
+  TooltipTrigger,
+} from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
 
 // Keep CTA on a guaranteed-safe route.
@@ -25,6 +31,8 @@ const iconLinkClassName = cn(
   "rounded-full p-2 text-grapes transition-all",
   "hover:bg-pearl-gray hover:text-tangerine",
 );
+
+const iconTooltipContentClassName = "bg-pearl-gray text-nightsky";
 
 interface NavbarProps {
   variant?: "full" | "minimal";
@@ -187,20 +195,46 @@ export default function Navbar({
                 className="mx-1 hidden h-5 w-px bg-border lg:block"
                 aria-hidden
               />
-              <Link
-                href={ABOUT_HREF}
-                className={cn(iconLinkClassName, "hidden lg:flex")}
-                aria-label="About us"
-              >
-                <HelpCircleIcon className="size-5" />
-              </Link>
-              <Link
-                href={CONTACT_HREF}
-                className={cn(iconLinkClassName, "hidden lg:flex")}
-                aria-label="Contact us"
-              >
-                <MailIcon className="size-5" />
-              </Link>
+              <TooltipProvider delayDuration={200}>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href={ABOUT_HREF}
+                      className={cn(iconLinkClassName, "hidden lg:flex")}
+                      aria-label="About us"
+                    >
+                      <HelpCircleIcon className="size-5" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    sideOffset={6}
+                    showArrow={false}
+                    className={iconTooltipContentClassName}
+                  >
+                    About us
+                  </TooltipContent>
+                </Tooltip>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <Link
+                      href={CONTACT_HREF}
+                      className={cn(iconLinkClassName, "hidden lg:flex")}
+                      aria-label="Contact us"
+                    >
+                      <MailIcon className="size-5" />
+                    </Link>
+                  </TooltipTrigger>
+                  <TooltipContent
+                    side="bottom"
+                    sideOffset={6}
+                    showArrow={false}
+                    className={iconTooltipContentClassName}
+                  >
+                    Contact us
+                  </TooltipContent>
+                </Tooltip>
+              </TooltipProvider>
             </div>
           )}
         </div>
