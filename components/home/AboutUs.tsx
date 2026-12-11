@@ -1,6 +1,6 @@
 //import { Card, CardContent } from "@/components/ui/card";
-//import { Button } from "@/components/ui/button";
 import Image from "next/image";
+import Link from "next/link";
 import {
   MapPin,
   Users,
@@ -9,6 +9,8 @@ import {
   BadgeCheck,
   LeafyGreen,
 } from "lucide-react";
+
+import { Button } from "@/components/ui/button";
 
 const AboutUs = () => {
   return (
@@ -33,6 +35,10 @@ const AboutUs = () => {
               corners, everyday life, and authentic stories you can only get
               from someone who truly calls the city home.
             </p>
+
+            <Button asChild size="lg">
+              <Link href="/about">Read our story</Link>
+            </Button>
 
             <ul className="grid gap-4 sm:grid-cols-2">
               <li className="flex items-start gap-3">

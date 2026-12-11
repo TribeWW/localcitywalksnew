@@ -30,7 +30,7 @@ const sampleTours: CityCardData[] = [
 ];
 
 describe("buildStaticSitemapEntries", () => {
-  it("includes home and explore on the www origin", () => {
+  it("includes home, explore, and about on the www origin", () => {
     expect(buildStaticSitemapEntries({ now: fixedNow })).toEqual([
       {
         url: "https://www.localcitywalks.com/",
@@ -43,6 +43,12 @@ describe("buildStaticSitemapEntries", () => {
         lastModified: fixedNow,
         changeFrequency: "daily",
         priority: 0.9,
+      },
+      {
+        url: "https://www.localcitywalks.com/about",
+        lastModified: fixedNow,
+        changeFrequency: "monthly",
+        priority: 0.6,
       },
     ]);
   });
@@ -103,10 +109,11 @@ describe("buildFullSitemapEntries", () => {
   it("merges static routes with tour detail URLs", () => {
     const entries = buildFullSitemapEntries(sampleTours, { now: fixedNow });
 
-    expect(entries).toHaveLength(4);
+    expect(entries).toHaveLength(5);
     expect(entries[0].url).toBe("https://www.localcitywalks.com/");
     expect(entries[1].url).toBe("https://www.localcitywalks.com/explore");
-    expect(entries[2].url).toContain("/tours/toledo/");
-    expect(entries[3].url).toContain("/tours/arles/");
+    expect(entries[2].url).toBe("https://www.localcitywalks.com/about");
+    expect(entries[3].url).toContain("/tours/toledo/");
+    expect(entries[4].url).toContain("/tours/arles/");
   });
 });

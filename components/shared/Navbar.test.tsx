@@ -35,6 +35,16 @@ describe("Navbar", () => {
     }
   });
 
+  it("routes About us to the about page", () => {
+    render(<Navbar />);
+
+    const aboutLinks = screen.getAllByRole("link", { name: "About us" });
+    expect(aboutLinks.length).toBeGreaterThan(0);
+    for (const link of aboutLinks) {
+      expect(link).toHaveAttribute("href", "/about");
+    }
+  });
+
   it("hides browse and utility links in the minimal variant", () => {
     render(<Navbar variant="minimal" />);
 
