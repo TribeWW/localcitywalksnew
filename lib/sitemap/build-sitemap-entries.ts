@@ -12,7 +12,7 @@ export type SitemapBuildOptions = {
 };
 
 /**
- * Sitemap entries for indexable static pages (home and explore).
+ * Sitemap entries for indexable static pages (home, explore, and about).
  *
  * Excludes checkout, preview, studio, and API routes by design.
  */
@@ -33,6 +33,12 @@ export function buildStaticSitemapEntries(
       lastModified: now,
       changeFrequency: "daily",
       priority: 0.9,
+    },
+    {
+      url: absoluteUrl("/about"),
+      lastModified: now,
+      changeFrequency: "monthly",
+      priority: 0.6,
     },
   ];
 }

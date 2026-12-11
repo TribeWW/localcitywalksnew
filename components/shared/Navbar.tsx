@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 
 // Keep CTA on a guaranteed-safe route.
 const BROWSE_HREF = "/explore";
-const ABOUT_HREF = "/#about";
+const ABOUT_HREF = "/about";
 const CONTACT_HREF = "/contact";
 
 const iconLinkClassName = cn(
