@@ -38,7 +38,7 @@ export default async function HomeSpotlight() {
           </p>
         </div>
 
-        <div className="px-6">
+        <div className="">
           <CityCard
             cities={cities}
             noHorizontalPadding
