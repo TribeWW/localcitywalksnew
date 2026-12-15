@@ -129,7 +129,9 @@ export default async function Home() {
       <Suspense fallback={null}>
         <Reviews />
       </Suspense>
-      <CustomTourBanner />
+      <section className="my-8 px-4 md:px-0 mx-auto max-w-[1140px]">
+        <CustomTourBanner />
+      </section>
       <ContactSection />
     </>
   );

@@ -37,18 +37,36 @@
   --color-popover: var(--popover);
   --color-card-foreground: var(--card-foreground);
   --color-card: var(--card);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
+  --radius-sm: 4px; /* small details */
+  --radius-md: 8px; /* stock 6px */
+  --radius-lg: 8px; /* everyday: buttons, fields, dropdowns */
+  --radius-xl: 16px; /* stock 12px */
+  --radius-2xl: 16px; /* cards */
+  --radius-3xl: 24px; /* bubbles */
+  --radius-4xl: 32px;
 
   /* LocalCityWalks Custom Colors */
   --color-tangerine: #ff5500;
   --color-grapefruit: #d52410;
   --color-nightsky: #0f172a;
+  --color-brand-dark: #0f172a;
   --color-watermelon: #040606;
   --color-pearl-gray: #f7f7f7;
   --color-grapes: #0f172a;
+
+  /* Snapped to the 8px grid, as in the mockup. Sizes up to text-2xl stay stock. */
+  --text-3xl: 2rem; /* 32px */
+  --text-3xl--line-height: 2.5rem; /* 40px */
+  --text-4xl: 2.5rem; /* 40px */
+  --text-4xl--line-height: 3rem; /* 48px */
+  --text-5xl: 3rem; /* 48px */
+  --text-5xl--line-height: 3.5rem; /* 56px */
+  --text-6xl: 3.5rem; /* 56px, landing pages only */
+  --text-6xl--line-height: 4rem; /* 64px */
+  --text-7xl: 4rem; /* 64px, landing pages only */
+  --text-7xl--line-height: 4.5rem; /* 72px */
+  --leading-tight: 1.2; /* stock 1.25 */
+  --leading-relaxed: 1.6; /* stock 1.625 */
 }
 
 :root {
