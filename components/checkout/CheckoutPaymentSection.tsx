@@ -13,10 +13,7 @@ import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Label } from "@/components/ui/label";
 
-import {
-  CHECKOUT_CHECKBOX_CLASS,
-  CHECKOUT_PRIMARY_BUTTON_CLASS,
-} from "./checkout-field-styles";
+import { CHECKOUT_CHECKBOX_CLASS } from "./checkout-field-styles";
 
 const DEFAULT_TERMS_HREF = "/docs/LocalCityWalks_TermsAndConditions_EN.pdf";
 
@@ -72,8 +69,9 @@ export function CheckoutPaymentSection({
 
       <Button
         type="button"
+        variant="primary"
         size="lg"
-        className={CHECKOUT_PRIMARY_BUTTON_CLASS}
+        className="w-full"
         disabled={isPayDisabled}
         aria-busy={payLoading}
         onClick={onPayClick}

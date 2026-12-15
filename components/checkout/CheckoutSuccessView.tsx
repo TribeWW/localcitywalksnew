@@ -12,7 +12,6 @@ import { formatCataloguePriceAmount } from "@/lib/bokun/format-catalogue-price";
 import {
   CHECKOUT_CARD_CLASS,
   CHECKOUT_CARD_PADDING_CLASS,
-  CHECKOUT_INLINE_BUTTON_CLASS,
   CHECKOUT_PAGE_PADDING_CLASS,
   CHECKOUT_SUCCESS_MAX_WIDTH_CLASS,
 } from "./checkout-field-styles";
@@ -113,7 +112,7 @@ export function CheckoutSuccessView({
           </div>
         </div>
 
-        <Button asChild className={CHECKOUT_INLINE_BUTTON_CLASS} size="lg">
+        <Button asChild variant="primary" size="lg">
           <Link href={homeHref}>Take me home</Link>
         </Button>
       </div>

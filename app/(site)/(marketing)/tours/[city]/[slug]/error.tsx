@@ -26,14 +26,10 @@ export default function TourPageError({
           we will help you plan your private tour.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button
-            type="button"
-            className="bg-nightsky hover:bg-nightsky/90"
-            onClick={() => reset()}
-          >
+          <Button type="button" variant="secondary" onClick={() => reset()}>
             Try again
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary-outline">
             <Link href="/#contact">Contact us</Link>
           </Button>
         </div>

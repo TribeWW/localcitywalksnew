@@ -8,6 +8,7 @@ import StepsSection from "@/components/home/StepsSection";
 import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 import Image from "next/image";
 import Link from "next/link";
+import { Button } from "@/components/ui/button";
 
 /**
  * Renders the landing page layout with the reviews section.
@@ -97,19 +98,13 @@ export default async function Home() {
               </div>
 
               {/* CTA Links */}
-              <div className="flex flex-col sm:flex-row gap-4">
-                <Link
-                  href="/explore"
-                  className="btn-default bg-white text-nightsky hover:bg-gray-50"
-                >
-                  Browse tours
-                </Link>
-                <Link
-                  href="#contact"
-                  className="btn-default bg-nightsky text-white  hover:bg-nightsky/90 "
-                >
-                  Get in touch
-                </Link>
+              <div className="flex flex-col gap-4 sm:flex-row">
+                <Button asChild variant="ghost" size="lg" className="bg-white">
+                  <Link href="/explore">Browse tours</Link>
+                </Button>
+                <Button asChild variant="secondary" size="lg">
+                  <Link href="#contact">Get in touch</Link>
+                </Button>
               </div>
             </div>
 

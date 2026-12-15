@@ -170,7 +170,7 @@ const DatePicker = ({
   const triggerButton = (
     <Button
       type="button"
-      variant="outline"
+      variant="secondary-outline"
       aria-label={
         value
           ? `${ariaLabel ?? placeholder}: ${format(value, "PPP")}`

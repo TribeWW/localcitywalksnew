@@ -49,7 +49,12 @@
   --color-tangerine: #ff5500;
   --color-grapefruit: #d52410;
   --color-nightsky: #0f172a;
+  /* Button / mockup brand aliases */
+  --color-brand-primary: #ff5500;
+  --color-brand-primary-hover: #d52410;
   --color-brand-dark: #0f172a;
+  --color-brand-dark-hover: #1e293b;
+  --color-section-bg: #f7f7f7;
   --color-watermelon: #040606;
   --color-pearl-gray: #f7f7f7;
   --color-grapes: #0f172a;
@@ -156,11 +161,6 @@
 }
 
 @layer components {
-  /** White secondary CTA — hero “Browse tours”, on-light panels. */
-  .btn-default {
-    @apply inline-flex items-center justify-center px-8 py-3  font-semibold rounded-md transition-colors duration-200;
-  }
-
   /**
    * Frosted photo control surface for tour gallery badges, close, and arrows.
    * Spec 0002 tokens: fill, border, blur.

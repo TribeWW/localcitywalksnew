@@ -10,10 +10,10 @@ export default function NotFound() {
           This tour may no longer be available, or the link may be incorrect.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-          <Button asChild className="bg-nightsky hover:bg-nightsky/90">
+          <Button asChild variant="secondary">
             <Link href="/#cities">Browse tours</Link>
           </Button>
-          <Button asChild variant="outline">
+          <Button asChild variant="secondary-outline">
             <Link href="/#contact">Contact us</Link>
           </Button>
         </div>

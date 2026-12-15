@@ -48,11 +48,11 @@ const ParticipantCounter = ({
       <div className="flex items-center gap-3">
         <Button
           type="button"
-          variant="outline"
-          size="icon"
+          variant="secondary-outline"
+          size="icon-sm"
           onClick={handleDecrement}
           disabled={isMinDisabled}
-          className="h-8 w-8 rounded-full"
+          className="rounded-full"
           aria-label={`Decrease ${label.toLowerCase()}`}
         >
           <Minus className="h-4 w-4" />
@@ -64,11 +64,11 @@ const ParticipantCounter = ({
 
         <Button
           type="button"
-          variant="outline"
-          size="icon"
+          variant="secondary-outline"
+          size="icon-sm"
           onClick={handleIncrement}
           disabled={isMaxDisabled}
-          className="h-8 w-8 rounded-full"
+          className="rounded-full"
           aria-label={`Increase ${label.toLowerCase()}`}
         >
           <Plus className="h-4 w-4" />

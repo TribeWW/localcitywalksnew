@@ -26,6 +26,7 @@ import { Textarea } from "../ui/textarea";
 import { toast } from "sonner";
 import { sendEmail } from "@/lib/nodemailer";
 import { Checkbox } from "@/components/ui/checkbox";
+import { Button } from "@/components/ui/button";
 import { ContactSectionHeading } from "@/components/contact/ContactSectionHeading";
 import {
   CHECKOUT_CHECKBOX_CLASS,
@@ -66,9 +67,6 @@ const textareaClassName = cn(
   CHECKOUT_FIELD_CLASS,
   "min-h-[150px] resize-none",
 );
-
-const submitButtonClassName =
-  "btn-default w-full cursor-pointer bg-nightsky text-white hover:bg-nightsky/90 disabled:cursor-not-allowed disabled:opacity-90 disabled:hover:bg-nightsky";
 
 export interface ContactFormProps {
   /** When true, shows "Send us a message" heading above the fields. */
@@ -270,13 +268,14 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
           />
 
           <div className="mt-4">
-            <button
+            <Button
               type="submit"
-              className={submitButtonClassName}
+              variant="secondary"
+              className="w-full"
               disabled={isSubmitting || !hasConsent}
             >
               {isSubmitting ? "Sending..." : "Get in touch"}
-            </button>
+            </Button>
           </div>
         </form>
       </Form>

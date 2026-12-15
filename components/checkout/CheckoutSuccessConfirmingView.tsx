@@ -19,7 +19,6 @@ import { formatCataloguePriceAmount } from "@/lib/bokun/format-catalogue-price";
 import {
   CHECKOUT_CARD_CLASS,
   CHECKOUT_CARD_PADDING_CLASS,
-  CHECKOUT_INLINE_BUTTON_CLASS,
   CHECKOUT_PAGE_PADDING_CLASS,
   CHECKOUT_SUCCESS_MAX_WIDTH_CLASS,
 } from "./checkout-field-styles";
@@ -165,18 +164,13 @@ export function CheckoutSuccessConfirmingView({
           <div className="flex w-full flex-col items-center gap-4">
             <Button
               type="button"
-              className={CHECKOUT_INLINE_BUTTON_CLASS}
+              variant="primary"
               size="lg"
               onClick={handleRetry}
             >
               {CHECKOUT_SUCCESS_CONFIRMING_RETRY_LABEL}
             </Button>
-            <Button
-              asChild
-              variant="outline"
-              className={CHECKOUT_INLINE_BUTTON_CLASS}
-              size="lg"
-            >
+            <Button asChild variant="secondary-outline" size="lg">
               <Link href={CHECKOUT_SUCCESS_CONFIRMING_EXPLORE_HREF}>
                 {CHECKOUT_SUCCESS_CONFIRMING_EXPLORE_LABEL}
               </Link>

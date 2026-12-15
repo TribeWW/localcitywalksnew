@@ -1,7 +1,6 @@
 import Link from "next/link";
 
 import { Button } from "@/components/ui/button";
-import { CHECKOUT_INLINE_BUTTON_CLASS } from "@/components/checkout/checkout-field-styles";
 
 export interface CheckoutHandoffErrorViewProps {
   /** Page heading — defaults to "Checkout unavailable". */
@@ -24,7 +23,7 @@ export function CheckoutHandoffErrorView({
     <main className="mx-auto flex min-h-[50vh] max-w-lg flex-col items-center justify-center px-6 py-16 text-center">
       <h1 className="mb-4 text-2xl font-semibold text-watermelon">{title}</h1>
       <p className="mb-8 text-base text-muted-foreground">{message}</p>
-      <Button asChild className={CHECKOUT_INLINE_BUTTON_CLASS} size="lg">
+      <Button asChild variant="primary" size="lg">
         <Link href={tourPageHref}>Return to tour</Link>
       </Button>
     </main>

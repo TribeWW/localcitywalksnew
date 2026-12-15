@@ -36,7 +36,7 @@ const AboutUs = () => {
               from someone who truly calls the city home.
             </p>
 
-            <Button asChild size="lg">
+            <Button asChild variant="secondary" size="lg">
               <Link href="/about">Read our story</Link>
             </Button>
 
