@@ -16,6 +16,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Home reviews section | Existing | existing |
 | 4 | Home review cards with city context | Slice 2 | in-progress |
 | 5 | Tour photo lightbox | Slice 3 | in-progress |
+| 6 | Nav bar search for cities and countries | Slice 4 | planned |
 
 ## Existing
 
@@ -60,6 +61,13 @@ Redesign the tour page photo lightbox on top of the open on the right photo fix,
    - [x] Grid badges on one line with the frosted control surface: AC-9
 spec [0002](../specs/0002-tour-photo-lightbox/index.md)
 code in `components/tours/tour-image-gallery.tsx` · `app/globals.css` · `lib/bokun/resize-bokun-lightbox-thumbnail-url.ts`
+
+## Slice 4: Nav bar search
+
+### 6. Nav bar search for cities and countries · planned · needs a decision
+Add search in the site nav so visitors can find a city (each city is a tour product) or a country without digging through tours or explore. Mockups already exist; this slice ships the thin working path in the live nav.
+**Done when:** from the site nav on desktop and phone, a visitor can open search, type a city or country name, see matching results, and follow a result to the right catalogue page, without using the tours or explore browse paths.
+- [ ] Design it (spec): `/architect nav bar search for cities and countries`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
