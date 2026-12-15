@@ -3,7 +3,7 @@ import type { HomeReviewListItem, SanityReviewListItem } from "@/types/review";
 import { cn } from "@/lib/utils";
 import { formatPublicReviewAuthorName } from "@/lib/reviews/review-author";
 import { formatExperienceDate } from "@/lib/reviews/review-date";
-import { RatingDisplay } from "./RatingDisplay";
+import { RatingDisplay } from "./Rating";
 import { ReviewBodyClamp } from "./ReviewBodyClamp";
 
 export type ReviewCardPresentation = "default" | "home" | "tourDetail";

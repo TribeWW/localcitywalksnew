@@ -14,7 +14,7 @@ import {
   getCityCardDisplayContent,
   getCityCardImageAlt,
 } from "@/lib/city-cards/display";
-import { RatingDisplay } from "@/components/reviews/RatingDisplay";
+import { RatingDisplay } from "@/components/reviews/Rating";
 import { CityCardData } from "@/types/bokun";
 import { Card } from "../ui/card";
 

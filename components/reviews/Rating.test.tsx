@@ -5,7 +5,7 @@ import {
   clampStarRating,
   formatScoreRatingLabel,
   formatStarRatingLabel,
-} from "./RatingDisplay";
+} from "./Rating";
 
 describe("clampStarRating", () => {
   it("rounds and clamps to 0–5", () => {
@@ -26,23 +26,32 @@ describe("rating labels", () => {
 
 describe("RatingDisplay", () => {
   it("exposes a star row as an image with a rating label", () => {
-    const { container } = render(
-      <RatingDisplay variant="stars" value={4} />,
-    );
+    const { container } = render(<RatingDisplay variant="stars" value={4} />);
 
-    expect(screen.getByRole("img", { name: "4 out of 5 stars" })).toBeInTheDocument();
-    expect(container.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(5);
+    expect(
+      screen.getByRole("img", { name: "4 out of 5 stars" }),
+    ).toBeInTheDocument();
+    expect(container.querySelectorAll("svg[aria-hidden='true']")).toHaveLength(
+      5,
+    );
   });
 
   it("announces a score badge without reading the visible number alone", () => {
     render(
-      <RatingDisplay variant="score" value="4.7" valueClassName="score-value" />,
+      <RatingDisplay
+        variant="score"
+        value="4.7"
+        valueClassName="score-value"
+      />,
     );
 
     expect(screen.getByText("Rated 4.7 out of 5")).toHaveClass("sr-only");
     const visible = document.querySelector(".score-value");
     expect(visible).toHaveTextContent("4.7");
     expect(visible).toHaveAttribute("aria-hidden", "true");
-    expect(document.querySelector("svg")).toHaveAttribute("aria-hidden", "true");
+    expect(document.querySelector("svg")).toHaveAttribute(
+      "aria-hidden",
+      "true",
+    );
   });
 });

@@ -6,7 +6,7 @@ import {
 } from "@/lib/reviews/review-summary";
 import { FallbackReviewsNotice } from "./FallbackReviewsNotice";
 import { HomeReviewsCarousel } from "./HomeReviewsCarousel";
-import { RatingDisplay } from "./RatingDisplay";
+import { RatingDisplay } from "./Rating";
 import { TourReviewsExpandableList } from "./TourReviewsExpandableList";
 
 export type ReviewsSectionVariant = "home" | "tour" | "fallback";

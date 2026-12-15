@@ -5,13 +5,7 @@ import type { SanityReviewListItem } from "@/types/review";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
-import {
-  BadgeCheck,
-  Check,
-  Clock,
-  MessagesSquare,
-  Users,
-} from "lucide-react";
+import { BadgeCheck, Check, Clock, MessagesSquare, Users } from "lucide-react";
 import { getTourDetailById } from "@/lib/tours/detail.actions";
 import {
   getAllReviewRatings,
@@ -22,7 +16,7 @@ import {
 import { slugifyForUrl } from "@/lib/utils";
 import { meanStarRating } from "@/lib/reviews/review-summary";
 import { FallbackReviewInfoTooltip } from "@/components/reviews/FallbackReviewInfoTooltip";
-import { RatingDisplay } from "@/components/reviews/RatingDisplay";
+import { RatingDisplay } from "@/components/reviews/Rating";
 import { ReviewsSection } from "@/components/reviews/ReviewsSection";
 import {
   Breadcrumb,
