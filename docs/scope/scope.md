@@ -16,7 +16,7 @@ _These are recommendations to keep your build orderly, not requirements. Skip an
 | 3 | Home reviews section | Existing | existing |
 | 4 | Home review cards with city context | Slice 2 | in-progress |
 | 5 | Tour photo lightbox | Slice 3 | in-progress |
-| 6 | Nav bar search for cities and countries | Slice 4 | planned |
+| 6 | Nav bar search for cities and countries | Slice 4 | in-progress |
 
 ## Existing
 
@@ -64,10 +64,16 @@ code in `components/tours/tour-image-gallery.tsx` · `app/globals.css` · `lib/b
 
 ## Slice 4: Nav bar search
 
-### 6. Nav bar search for cities and countries · planned · needs a decision
+### 6. Nav bar search for cities and countries · in-progress
 Add search in the site nav so visitors can find a city (each city is a tour product) or a country without digging through tours or explore. Mockups already exist; this slice ships the thin working path in the live nav.
 **Done when:** from the site nav on desktop and phone, a visitor can open search, type a city or country name, see matching results, and follow a result to the right catalogue page, without using the tours or explore browse paths.
-- [ ] Design it (spec): `/architect nav bar search for cities and countries`
+- [x] Design it (spec): `/architect nav bar search for cities and countries`
+- [ ] Build it: `/develop nav bar search for cities and countries`
+   - [ ] Index and matcher (slug join, ranks, bold ranges): AC-7, AC-8, AC-10, AC-15
+   - [ ] Wide nav search through a city result, suggestions, and the empty state: AC-1, AC-4, AC-6, AC-8, AC-9, AC-10, AC-12, AC-13, AC-15
+   - [ ] Country rows and the Explore country address: AC-8, AC-14, AC-16
+   - [ ] Phone, home field, shared fetch, and pages with no search: AC-2, AC-3, AC-5, AC-11, AC-16
+spec [0003](../specs/0003-nav-search-cities-countries/index.md)
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.
@@ -79,6 +85,12 @@ Out of scope for the current build pass, kept so the plan stays honest.
 - **Review collection or storage**: how reviews are gathered and saved stays as it is
 - **Tour detail review cards**: leave them alone unless a later design reopens reuse
 - **Tour request modal layer**: leave the tour request modal layer as written; the lightbox slice does not change it
+- **Hero search** (from spec 0003): a home page hero search, and hide the nav field (keeping its slot) until that search scrolls away
+- **Explore discovery search** (from spec 0003): search in Explore's discovery bar, a later ticket
+- **Own suggestion list** (from spec 0003): LOC-1561. Until then, nav search uses the first five spotlight cities
+- **Region names in search** (from spec 0003): once region pages exist
+- **Clear and submit in search** (from spec 0003): buttons in the nav search field
+- **LOC-1562 note** (from spec 0003): tell Tristan that LOC-1562 is not part of LOC-1559, and that its typos line does not apply. This slice has no typo tolerance
 
 ## Legend
 

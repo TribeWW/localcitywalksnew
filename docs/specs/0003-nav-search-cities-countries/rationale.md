@@ -2,28 +2,32 @@
 
 ## Context
 
-> ⚠️ Premise note: The mockup also describes aliases, typo tolerance, and a home field that stays hidden until a hero search scrolls away. Building all of that now would hold the nav search on content you chose to defer, and on a hero search the live home page does not have. This spec ships the search. Those three stay follow ups. The Magic Patterns file could not be opened (access denied), so the written behaviour is the contract until that file is checked. You also skipped the question about search engines. The spec sets the canonical address of a country filter to `/explore`, so those links do not become a second indexed page per country.
+> ⚠️ Premise note: LOC-1559 is the nav search only. The mockup also describes aliases, typo tolerance, a hero search that hides the home field, and a search field in Explore's discovery bar. You cut those from this ticket. Aliases and typos are no longer requested. The hero hand off and Explore's own search are later tickets. Checked against the Magic Patterns file on 15 Dec 2026.
 
-Visitors can browse Explore or open a tour they already know. The nav has no search. The bar is the logo, Explore tours, about, contact, and a full screen menu on a phone. Explore can filter by country, but that choice lives only in the page. A link cannot select it. Catalogue cards are one per tour product. A Sanity city holds the canonical tour path (`tourPagePath`). Today each city has one tour page. The spec must not depend on that staying true, or a second product would show the city twice and inflate the country count.
+Visitors can browse Explore or open a tour they already know. The nav has no search. The full bar is the logo, Explore tours, about, contact, and a full screen menu on a phone. That bar is mounted by the marketing layout. Checkout uses a logo only bar. The root 404 page sits outside both route groups and paints its own logo only bar.
 
-The mockup already sets the two wide nav forms and the phone panel, and it puts search on Explore in the discovery bar rather than in the nav. Typing has to feel immediate. The catalogue snapshot Explore already caches is the source of names. You want empty searches visible as demand, which means the typed text is sent to PostHog and is not kept in our database.
+Explore can filter by country, but that choice lives only in the page until a link carries `?country=`. Catalogue cards are one per tour product. Each card may already hold a `citySlug`. Sanity stores the same slug on `cityCode`. A helper elsewhere can rebuild a slug from a display name for old documents. Search must not use that helper. A rebuilt slug can miss the stored city, or join the wrong one.
 
-Leaving this undecided would force the build to invent what a row is, how a name matches, and where a country click goes.
+The mockup sets the two wide nav forms and the phone panel. Typing has to feel immediate. The catalogue snapshot Explore already caches is the source of names. The typed text stays on the device. This ticket does not record searches.
+
+Leaving the row key undecided would force the build to invent how two products in one city collapse, and a name based slug would drift from the slug already stored.
 
 ## Options considered
 
-### Option 1: One prepared list, filtered in the browser, one row per city
+### Option 1: One prepared list, filtered in the browser, one row per stored city slug
 
-The server builds city and country rows from the full catalogue snapshot and from published Sanity tour paths. The browser filters that list with the four ranks you specified. Cards that share a place name and a country code collapse to one city. The nav and the Explore bar use the same list.
+The server builds city and country rows from the full catalogue snapshot and from published Sanity cities. The join is the card's stored `citySlug` against the city's stored `cityCode`, ignoring case. The browser filters that list with the four ranks you specified. Search is only in the full nav. Explore uses that same control and hides Browse all walking tours.
 
 **Pros**:
 - Typing does not wait on the network, and the rank rules live in a pure function you can test.
-- The country count stays a count of cities even if a city gains a second product.
-- No new search vendor, and no new stored documents.
+- The country count is a count of stored slugs, so a second product does not inflate it.
+- The join cannot drift, because neither side is computed from a name at search time.
+- No new search vendor, no new stored documents, and no analytics payload.
 
 **Cons**:
-- The panel can open before the list arrives, so it needs an explicit loading and error state.
-- A second tour in a city is not reachable from search. The row always opens the canonical tour page.
+- The panel can open before the list arrives, so it needs an explicit loading and error state. How that fetch is arranged is left as already written.
+- A second tour in a city is not reachable from search. The row opens the Sanity tour path for that slug.
+- A card with no stored slug never appears, even if Explore can still link it by slugifying a title.
 
 ### Option 2: One row per catalogue card
 
@@ -31,41 +35,41 @@ Each product in the Explore snapshot is its own result. The link is that card's 
 
 **Pros**:
 - Every product is reachable from search, and the rows match the cards on Explore one for one.
-- No merge rule, and no lookup of the Sanity tour path.
+- No merge rule, and no Sanity lookup.
 
 **Cons**:
-- Two cards for one city show that city twice, and the country count reads high. You corrected this. The second line (`City in France`) cannot tell those rows apart, because search does not show tour titles.
+- Two cards for one city show that city twice, and the country count reads high. The second line (`City in France`) cannot tell those rows apart, because search does not show tour titles.
 
-### Option 3: Ask the server on each change
+### Option 3: Join by slugifying the place name
 
-The browser sends the query. The server returns the matches.
+Collapse cards whose display names slugify to the same string, and find the Sanity city the same way.
 
 **Pros**:
-- The full list stays on the server. The browser holds less.
-- You can change rank rules without shipping a new client bundle.
+- A card that forgot to store `citySlug` can still match a city.
+- One implementation of slug rules serves both the card and the join.
 
 **Cons**:
-- Every letter waits on a round trip, which fights a panel that should feel immediate.
-- You take a new public action that must be cheap and safe under fast typing, for a list that is already small enough to filter locally.
+- The stored `cityCode` and a freshly built slug are not always the same, especially on older cities. Search would miss a real city or attach the wrong tour path.
+- You ruled this out. The comparison is stored slug against stored slug.
 
-### Option 4: A hosted search index
+### Option 4: Ask the server on each change, or use a hosted index
 
-Send the catalogue to a hosted search product and query that.
+The browser sends the query, or a hosted product holds the list.
 
 **Pros**:
-- Typos, aliases, and ranking can come with the product.
-- Someone else runs the index.
+- The full list stays off the device, and a hosted product can add typos and aliases later.
+- Rank rules can change without a new client bundle.
 
 **Cons**:
-- A new vendor and a new sync, for a catalogue you already hold in the Explore snapshot.
-- Hosted fuzzy match would return the typos you chose to leave out of this slice.
+- Every letter waits on a round trip, or you take on a new vendor, for a list you already hold.
+- Either path invites the typo and alias behaviour this ticket removed, and it would send the typed text off the device. You chose to keep that text in the browser.
 
 ## Rationale
 
-You already cache the catalogue, and Sanity already stores the canonical tour path. The hard part of this slice is the match rules and an honest city count, not a new index. A pure function over a prepared list keeps those rules testable and keeps typing local. Asking the server on each letter adds latency you do not need at this size. A hosted index would spend a vendor on behaviour (typos, aliases) you explicitly postponed.
+You already cache the catalogue, and Sanity already stores the slug and the tour path. The hard part of this slice is the match rules and a join that does not invent slugs. A pure function over a prepared list keeps the ranks testable and keeps the query on the device. Asking the server on each letter, or paying a hosted index, spends complexity on typos and aliases you removed from the ticket.
 
-One row per card was the simpler map onto Explore, and it is the wrong count the moment a city has two products. Collapsing on simplified place name plus country code keeps Toledo in Spain as one destination, and still keeps a Toledo in another country as a different row. The Sanity path wins when card paths disagree, so the link stays the tour page you already treat as canonical, without pretending a second product can never appear.
+One row per card was the simpler map onto Explore, and it is the wrong count the moment a city has two products. The stored `citySlug` is the key you already persist. Comparing it to the stored `cityCode` uses the same string on both sides. Rebuilding that string from Toledo or Tromsø would reopen the legacy slug bugs on purpose.
 
-You chose no feature flag. The nav change is wide (every default marketing page, plus Explore's bar). Rollback is a revert, not a switch. That is acceptable for a thin slice you want people to use, and it is the cost of that choice.
+Explore's discovery bar is a different surface. Putting search there as well would make this ticket two products. The full nav already covers Explore. Hiding Browse all walking tours is the only Explore specific bit, and the marketing pathname check can do that next to the home field check.
 
-The 300ms pause before `search_performed` is long enough to skip `p`, `pa`, `par`, and short enough that an empty search still arrives. A longer pause (about half a second) was the runner up. It would drop more partial queries and also drop people who pick a result quickly.
+You chose no feature flag. The nav change covers every marketing page. Rollback is a revert, not a switch. That is the cost of shipping the thin path for people to use.
