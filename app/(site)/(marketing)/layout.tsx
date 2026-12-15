@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 
 import Footer from "@/components/shared/Footer";
-import Navbar from "@/components/shared/Navbar";
+import { SiteNavbar } from "@/components/shared/SiteNavbar";
 import { PromoBanner } from "@/components/shared/PromoBanner";
 import {
   isPromoDismissedForCampaign,
@@ -44,7 +44,7 @@ export default async function MarketingGroupLayout({
           initialNowIso={now.toISOString()}
         />
       ) : null}
-      <Navbar sticky={false} />
+      <SiteNavbar />
       {children}
       <Footer />
     </>

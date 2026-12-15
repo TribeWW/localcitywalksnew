@@ -53,6 +53,7 @@
   --color-watermelon: #040606;
   --color-pearl-gray: #f7f7f7;
   --color-grapes: #0f172a;
+  --color-hero-sky: #e0f0fa;
 
   /* Snapped to the 8px grid, as in the mockup. Sizes up to text-2xl stay stock. */
   --text-3xl: 2rem; /* 32px */
@@ -72,6 +73,8 @@
   --shadow-sm: 0px 2px 4px rgb(0 0 0 / 0.04);
   --shadow-md: 0px 4px 4px rgb(0 0 0 / 0.05);
   --shadow-lg: 0px 8px 16px rgb(0 0 0 / 0.12);
+  /* Navbar */
+  --spacing-nav: 4rem; /* h-nav: 64px */
 }
 
 :root {
