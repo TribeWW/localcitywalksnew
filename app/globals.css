@@ -67,6 +67,11 @@
   --text-7xl--line-height: 4.5rem; /* 72px */
   --leading-tight: 1.2; /* stock 1.25 */
   --leading-relaxed: 1.6; /* stock 1.625 */
+  /* The mockup defines it as 0px 1px 2px rgba(0,0,0,0.3), set once on the block around the text so every line inside inherits it. */
+  --text-shadow-photo: 0px 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-sm: 0px 2px 4px rgb(0 0 0 / 0.04);
+  --shadow-md: 0px 4px 4px rgb(0 0 0 / 0.05);
+  --shadow-lg: 0px 8px 16px rgb(0 0 0 / 0.12);
 }
 
 :root {

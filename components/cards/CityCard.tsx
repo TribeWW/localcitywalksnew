@@ -16,6 +16,7 @@ import {
 } from "@/lib/city-cards/display";
 import { RatingDisplay } from "@/components/reviews/RatingDisplay";
 import { CityCardData } from "@/types/bokun";
+import { Card } from "../ui/card";
 
 interface CityCardProps {
   cities: CityCardData[];
@@ -102,7 +103,7 @@ function MinimalCityCardItem({
   return (
     <Link
       href={href}
-      className="group block w-full cursor-pointer rounded-xl shadow-sm transition-transform duration-200 ease-in-out hover:-translate-y-1 hover:shadow-xl"
+      className="group block w-full cursor-pointer"
       onClick={() =>
         posthog.capture("tour_card_selected", {
           tour_path: href,
@@ -110,7 +111,7 @@ function MinimalCityCardItem({
         })
       }
     >
-      <div className="relative aspect-[3/2] overflow-hidden rounded-xl md:aspect-[4/5]">
+      <Card className="relative aspect-3/2 overflow-hidden border-0 p-0 shadow-sm transition duration-200 ease-in-out group-hover:-translate-y-1 group-hover:shadow-lg md:aspect-4/5">
         <Image
           src={image}
           alt={imageAlt}
@@ -119,37 +120,32 @@ function MinimalCityCardItem({
           sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 320px"
           className="object-cover transition-transform duration-500 ease-in-out group-hover:scale-105"
         />
-        <div className="absolute inset-0 bg-gradient-to-b from-transparent via-transparent to-black/80" />
-        {ratingLine ? (
-          <RatingDisplay
-            variant="score"
-            value={ratingLine}
-            className="absolute right-3 top-3 z-10 rounded-full bg-white/95 px-2 py-1 text-xs font-semibold text-nightsky shadow"
-            starClassName="size-3 fill-nightsky text-nightsky"
-          />
-        ) : null}
-        <div className="absolute inset-0 z-10 flex flex-col justify-end p-5">
-          <span className="mb-0.5 text-base font-medium text-white/90 [text-shadow:0_1px_2px_rgba(0,0,0,0.3)]">
-            Hello
-          </span>
-          <h3 className="m-0 mb-2 text-2xl font-semibold leading-tight text-white [text-shadow:0_2px_4px_rgba(0,0,0,0.3)]">
+        <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-black/80" />
+        <div className="text-shadow-photo absolute inset-0 flex flex-col justify-end p-6">
+          <span className="mb-1 text-sm font-medium text-white/90">Hello</span>
+          <h3 className="m-0 mb-2 text-xl leading-tight font-semibold text-white">
             {cityName}
           </h3>
-          {priceAmount ? (
-            <div className="text-base text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,0.3)]">
-              From{" "}
-              <span className="text-xl font-bold text-white">
-                {priceAmount}
-              </span>{" "}
-              / adult
-            </div>
-          ) : (
-            <p className="text-sm text-white/80 [text-shadow:0_1px_2px_rgba(0,0,0,0.3)]">
-              Private tour
-            </p>
-          )}
+          <div className="flex items-center justify-between gap-2 text-sm text-white/80">
+            <span className="min-w-0 truncate">
+              {priceAmount ? (
+                <div>
+                  From{" "}
+                  <span className="text-base font-semibold text-white">
+                    {priceAmount}
+                  </span>{" "}
+                  / adult
+                </div>
+              ) : (
+                "Private tour"
+              )}
+            </span>
+            {ratingLine ? (
+              <RatingDisplay variant="score" value={ratingLine} tone="white" />
+            ) : null}
+          </div>
         </div>
-      </div>
+      </Card>
     </Link>
   );
 }

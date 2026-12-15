@@ -41,6 +41,8 @@ type RatingDisplayScoreProps = {
   variant: "score";
   /** Visible score text (e.g. `"4.7"`) or a number formatted to one decimal. */
   value: string | number;
+  size?: "small" | "medium" | "large";
+  tone?: "dark" | "white";
   className?: string;
   starClassName?: string;
   valueClassName?: string;
@@ -75,11 +77,13 @@ export function RatingDisplay(props: RatingDisplayProps) {
             <Star
               key={i}
               className={cn(
-                "size-[14px] shrink-0",
+                "size-4 shrink-0",
+                filled
+                  ? "fill-brand-dark text-brand-dark"
+                  : "fill-none text-border",
                 props.starClassName,
                 filled ? props.filledStarClassName : props.emptyStarClassName,
               )}
-              fill={filled ? "currentColor" : "none"}
               aria-hidden="true"
             />
           );
@@ -90,12 +94,30 @@ export function RatingDisplay(props: RatingDisplayProps) {
 
   const display =
     typeof props.value === "number" ? props.value.toFixed(1) : props.value;
+  const large = props.size === "large";
+  const white = props.tone === "white";
 
   return (
-    <span className={cn("inline-flex items-center gap-1", props.className)}>
+    <span
+      className={cn(
+        "inline-flex shrink-0",
+        large
+          ? "items-baseline gap-2 text-3xl"
+          : props.size === "medium"
+            ? "items-center gap-2 text-lg"
+            : "items-center gap-1 text-sm",
+        white ? "font-medium text-white" : "font-semibold text-brand-dark",
+        props.className,
+      )}
+    >
       <span className="sr-only">{formatScoreRatingLabel(display)}</span>
       <Star
-        className={cn("size-3 shrink-0", props.starClassName)}
+        className={cn(
+          "shrink-0",
+          large ? "size-6" : "size-4",
+          white ? "fill-white text-white" : "fill-brand-dark text-brand-dark",
+          props.starClassName,
+        )}
         aria-hidden="true"
       />
       <span className={props.valueClassName} aria-hidden="true">
