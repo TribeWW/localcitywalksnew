@@ -69,20 +69,25 @@ export function parseLocalTourPagePath(
   const [rawCitySegment, rawSlugSegment] = parts;
   if (!rawCitySegment || !rawSlugSegment) return null;
 
-  const citySegment = decodePathSegment(rawCitySegment);
-  const slugSegment = decodePathSegment(rawSlugSegment);
-  if (citySegment === null || slugSegment === null) return null;
-  if (!citySegment || !slugSegment) return null;
+  const decodedCity = decodePathSegment(rawCitySegment);
+  const decodedSlug = decodePathSegment(rawSlugSegment);
+  if (decodedCity === null || decodedSlug === null) return null;
+  if (!decodedCity || !decodedSlug) return null;
   if (
-    isForbiddenDotSegment(citySegment) ||
-    isForbiddenDotSegment(slugSegment)
+    isForbiddenDotSegment(decodedCity) ||
+    isForbiddenDotSegment(decodedSlug)
   ) {
     return null;
   }
 
-  const productId = productIdFromSlugSegment(slugSegment);
+  const productId = productIdFromSlugSegment(decodedSlug);
   if (!productId) return null;
-  if (slugSegment.endsWith("-")) return null;
+  if (decodedSlug.endsWith("-")) return null;
 
-  return { citySegment, slugSegment, productId };
+  // Keep validated raw segments for href so decoded `?` / `#` cannot split the URL.
+  return {
+    citySegment: rawCitySegment,
+    slugSegment: rawSlugSegment,
+    productId,
+  };
 }

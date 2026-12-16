@@ -20,4 +20,26 @@ describe("parseLocalTourPagePath", () => {
     expect(parseLocalTourPagePath("/tours/toledo/walk-%ZZ-100")).toBeNull();
     expect(parseLocalTourPagePath("/tours/%E0%A4%A/walk-100")).toBeNull();
   });
+
+  it("keeps encoded # and ? in returned segments so href stays a path", () => {
+    const withHash = parseLocalTourPagePath("/tours/toledo/walk%23foo-100");
+    expect(withHash).toEqual({
+      citySegment: "toledo",
+      slugSegment: "walk%23foo-100",
+      productId: "100",
+    });
+    expect(`/tours/${withHash!.citySegment}/${withHash!.slugSegment}`).toBe(
+      "/tours/toledo/walk%23foo-100",
+    );
+
+    const withQuery = parseLocalTourPagePath("/tours/toledo/walk%3Ffoo-100");
+    expect(withQuery).toEqual({
+      citySegment: "toledo",
+      slugSegment: "walk%3Ffoo-100",
+      productId: "100",
+    });
+    expect(`/tours/${withQuery!.citySegment}/${withQuery!.slugSegment}`).toBe(
+      "/tours/toledo/walk%3Ffoo-100",
+    );
+  });
 });

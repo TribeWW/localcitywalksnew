@@ -6,11 +6,7 @@
 
 import Link from "next/link";
 import { useEffect, useRef } from "react";
-import {
-  ArrowRightIcon,
-  SearchIcon,
-  XIcon,
-} from "lucide-react";
+import { ArrowRightIcon, SearchIcon, XIcon } from "lucide-react";
 import TourRequestForm from "@/components/forms/TourRequestForm";
 import TourRequestModalShell from "@/components/forms/TourRequestModalShell";
 import TourRequestSuccessToast from "@/components/forms/TourRequestSuccessToast";
@@ -32,8 +28,7 @@ function getFocusableElements(container: HTMLElement): HTMLElement[] {
   return Array.from(
     container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
   ).filter(
-    (element) =>
-      element.tabIndex !== -1 && !element.hasAttribute("disabled"),
+    (element) => element.tabIndex !== -1 && !element.hasAttribute("disabled"),
   );
 }
 
@@ -58,8 +53,7 @@ const NAV_ICON_BUTTON = cn(
   FOCUS_RING,
 );
 const NAV_TEXT_ACTION = cn(
-  "inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-none bg-transparent px-2 font-sans text-sm font-medium text-brand-dark transition-colors duration-150 hover:bg-section-bg",
-  FOCUS_RING,
+  "inline-flex h-10 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-none bg-transparent px-2 font-sans text-sm font-medium text-brand-dark underline-offset-4 hover:underline",
 );
 
 export { NavSearchProvider };
@@ -189,7 +183,15 @@ export function NavSearchHomeField() {
   );
 }
 
-export function NavSearchExploreTrigger() {
+/**
+ * Compact search field for the Explore filter row (desktop).
+ * Opens the shared destination panel; Browse all stays hidden on Explore.
+ */
+export function NavSearchExploreFilterField({
+  className,
+}: {
+  className?: string;
+}) {
   const {
     open,
     triggerKind,
@@ -198,32 +200,71 @@ export function NavSearchExploreTrigger() {
     listId,
     activeOptionId,
     panelAbove,
-    exploreBtnRef,
     homeInputRef,
     desktopPanelRef,
     desktopAnchorRef,
     openPanel,
-    closePanel,
     onFieldKeyDown,
+    suppressHomeOpenUntilGesture,
+    setSuppressHomeOpenUntilGesture,
   } = useNavSearch();
   const exploreOpen = open && triggerKind === "explore";
 
   return (
-    <div className="relative hidden lg:block" ref={desktopAnchorRef}>
-      <button
-        ref={exploreBtnRef}
-        type="button"
-        className={cn(NAV_TEXT_ACTION, exploreOpen && "bg-section-bg")}
-        aria-expanded={exploreOpen}
-        aria-controls={exploreOpen ? listId : undefined}
-        onClick={() => {
-          if (exploreOpen) closePanel({ restoreFocus: false });
-          else void openPanel("explore");
-        }}
-      >
-        <SearchIcon className="size-4" aria-hidden />
-        Explore tours
-      </button>
+    <div
+      ref={desktopAnchorRef}
+      className={cn("relative hidden w-full max-w-[280px] lg:block", className)}
+    >
+      <label className="sr-only" htmlFor="explore-filter-search-input">
+        Search cities and countries
+      </label>
+      <div className={FIELD_SHELL}>
+        <span
+          aria-hidden
+          className="flex shrink-0 pl-2 pr-0.5 text-muted-foreground"
+        >
+          <SearchIcon className="size-4" />
+        </span>
+        <input
+          ref={homeInputRef}
+          id="explore-filter-search-input"
+          type="search"
+          role="combobox"
+          aria-expanded={exploreOpen}
+          aria-controls={listId}
+          aria-autocomplete="list"
+          aria-activedescendant={activeOptionId}
+          aria-label="Search cities and countries"
+          placeholder="Search for a city or country"
+          value={query}
+          autoComplete="off"
+          spellCheck={false}
+          className={cn(FIELD_INPUT, "pr-2")}
+          onChange={(event) => {
+            setSuppressHomeOpenUntilGesture(false);
+            setQuery(event.target.value);
+            if (!exploreOpen) void openPanel("explore");
+          }}
+          onClick={() => {
+            if (suppressHomeOpenUntilGesture) {
+              setSuppressHomeOpenUntilGesture(false);
+            }
+            if (!exploreOpen) void openPanel("explore");
+          }}
+          onKeyDown={(event) => {
+            if (
+              suppressHomeOpenUntilGesture &&
+              (event.key === "ArrowDown" ||
+                (event.key.length === 1 &&
+                  !event.metaKey &&
+                  !event.ctrlKey))
+            ) {
+              setSuppressHomeOpenUntilGesture(false);
+            }
+            onFieldKeyDown(event, "explore");
+          }}
+        />
+      </div>
       {exploreOpen ? (
         <div
           ref={desktopPanelRef}
@@ -233,31 +274,6 @@ export function NavSearchExploreTrigger() {
             panelAbove ? "bottom-[calc(100%+8px)]" : "top-[calc(100%+8px)]",
           )}
         >
-          <div className="shrink-0 p-2">
-            <label className="sr-only" htmlFor="nav-search-desktop-input">
-              Search cities and countries
-            </label>
-            <div className={FIELD_SHELL}>
-              <input
-                ref={homeInputRef}
-                id="nav-search-desktop-input"
-                type="search"
-                role="combobox"
-                aria-expanded={exploreOpen}
-                aria-controls={listId}
-                aria-autocomplete="list"
-                aria-activedescendant={activeOptionId}
-                aria-label="Search cities and countries"
-                placeholder="Search for a city or country"
-                value={query}
-                autoComplete="off"
-                spellCheck={false}
-                className={cn(FIELD_INPUT, "pl-3")}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => onFieldKeyDown(event, "explore")}
-              />
-            </div>
-          </div>
           <NavSearchPanelBody />
         </div>
       ) : null}
@@ -309,6 +325,13 @@ export function NavSearchPhoneOverlay() {
     if (!phoneOpen) return;
 
     const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        if (event.defaultPrevented) return;
+        event.preventDefault();
+        closePanel({ restoreFocus: true });
+        return;
+      }
+
       if (event.key !== "Tab" || !dialogRef.current) {
         return;
       }
@@ -338,7 +361,7 @@ export function NavSearchPhoneOverlay() {
 
     document.addEventListener("keydown", handleKeyDown);
     return () => document.removeEventListener("keydown", handleKeyDown);
-  }, [phoneOpen]);
+  }, [phoneOpen, closePanel]);
 
   if (!phoneOpen) return null;
 
@@ -560,7 +583,6 @@ function NavSearchPanelBody({
 export function ExploreToursLink({ className }: { className?: string }) {
   return (
     <Link href="/explore" className={cn(NAV_TEXT_ACTION, className)}>
-      <SearchIcon className="size-4" aria-hidden />
       Explore tours
     </Link>
   );

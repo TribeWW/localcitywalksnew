@@ -23,6 +23,7 @@ import { X } from "lucide-react";
 import ExploreCountryPicker, {
   type ExploreCountryOption,
 } from "@/components/explore/ExploreCountryPicker";
+import { NavSearchExploreFilterField } from "@/components/shared/nav-search/NavSearch";
 
 const PAGE_SIZE = 20;
 
@@ -214,14 +215,18 @@ export default function ExploreCatalogClient({
         ? parsed
         : null;
 
-    const signature = known ?? `__none__:${countryQuery ?? ""}`;
+    // Absent (`null`) and present-empty (`""`) must not share a signature, or a
+    // later `?country=` would skip empty-filter handling after a no-param visit.
+    const signature =
+      known ??
+      (countryQuery == null ? "__absent__" : `__none__:${countryQuery}`);
     if (appliedCountryQueryRef.current === signature) return;
     appliedCountryQueryRef.current = signature;
 
     if (!known) {
       // Absent param: leave the picker selection alone (picker already owns it).
       if (countryQuery == null) return;
-      // Present but unknown or malformed: clear selection, keep the address.
+      // Present but empty, unknown, or malformed: clear selection, keep the address.
       void selectCountry([], { fromUrl: true });
       return;
     }
@@ -353,6 +358,8 @@ export default function ExploreCatalogClient({
               </div>
             </>
           ) : null}
+
+          <NavSearchExploreFilterField className="ml-auto shrink-0" />
         </div>
       </div>
 

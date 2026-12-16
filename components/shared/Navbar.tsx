@@ -26,13 +26,8 @@ import {
 } from "@/components/ui/tooltip";
 import {
   ExploreToursLink,
-  NavSearchCustomTour,
-  NavSearchExploreTrigger,
   NavSearchHomeField,
-  NavSearchLiveRegion,
   NavSearchPhoneButton,
-  NavSearchPhoneOverlay,
-  NavSearchProvider,
 } from "@/components/shared/nav-search/NavSearch";
 import { cn } from "@/lib/utils";
 
@@ -47,8 +42,8 @@ interface NavbarProps {
   variant?: NavbarVariant;
   /** Sticky position is opt-in, independent of the visual variant (only the homepage uses it). */
   sticky?: boolean;
-  /** Explore page: hide Browse all walking tours inside search. */
-  hideBrowseAll?: boolean;
+  /** Notifies the marketing search provider when the menu sheet opens or closes. */
+  onMenuOpenChange?: (open: boolean) => void;
 }
 
 /** Homepage (hero variant): scroll distance before the navbar turns white. */
@@ -65,7 +60,7 @@ const NAV_ICON_BUTTON = cn(
   FOCUS_RING,
 );
 
-type NavItem = { label: string; href: string; icon: LucideIcon };
+type NavItem = { label: string; href: string; icon?: LucideIcon };
 
 const EXPLORE: NavItem = {
   label: "Explore tours",
@@ -102,16 +97,20 @@ function useScrolled(enabled: boolean) {
 export default function Navbar({
   variant = "default",
   sticky = false,
-  hideBrowseAll = false,
+  onMenuOpenChange,
 }: NavbarProps) {
   const isHero = variant === "hero";
   const isMinimal = variant === "minimal";
   const scrolled = useScrolled(isHero || sticky);
   const blended = isHero && !scrolled;
   const [menuOpen, setMenuOpen] = useState(false);
-  const [searchOpen, setSearchOpen] = useState(false);
 
-  const chrome = (
+  const setMenuOpenSafe = (next: boolean) => {
+    setMenuOpen(next);
+    onMenuOpenChange?.(next);
+  };
+
+  return (
     <header
       className={cn(
         sticky ? "sticky top-0" : "relative",
@@ -148,11 +147,7 @@ export default function Navbar({
 
         {!isMinimal && (
           <div className="flex shrink-0 items-center gap-2">
-            {isHero ? (
-              <ExploreToursLink className="hidden lg:inline-flex" />
-            ) : (
-              <NavSearchExploreTrigger />
-            )}
+            <ExploreToursLink className="hidden lg:inline-flex" />
             <NavSearchPhoneButton />
             <span
               aria-hidden="true"
@@ -183,34 +178,11 @@ export default function Navbar({
                 ))}
               </div>
             </TooltipProvider>
-            <MobileMenu
-              open={menuOpen}
-              onOpenChange={(next) => {
-                if (next && searchOpen) setSearchOpen(false);
-                setMenuOpen(next);
-              }}
-            />
+            <MobileMenu open={menuOpen} onOpenChange={setMenuOpenSafe} />
           </div>
         )}
       </div>
     </header>
-  );
-
-  if (isMinimal) {
-    return chrome;
-  }
-
-  return (
-    <NavSearchProvider
-      hideBrowseAll={hideBrowseAll}
-      menuOpen={menuOpen}
-      onOpenChange={setSearchOpen}
-    >
-      {chrome}
-      <NavSearchPhoneOverlay />
-      <NavSearchLiveRegion />
-      <NavSearchCustomTour />
-    </NavSearchProvider>
   );
 }
 
@@ -294,7 +266,9 @@ function MobileMenu({
                       FOCUS_RING,
                     )}
                   >
-                    <Icon className="size-6" aria-hidden="true" />
+                    {Icon ? (
+                      <Icon className="size-6" aria-hidden="true" />
+                    ) : null}
                     {label}
                   </Link>
                 </SheetClose>

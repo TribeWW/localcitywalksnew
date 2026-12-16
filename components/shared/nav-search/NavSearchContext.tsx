@@ -216,14 +216,16 @@ export function NavSearchProvider({
       setOpenSafe(false);
       if (opts?.restoreFocus === false) return;
       requestAnimationFrame(() => {
-        if (opts?.leaveHomeFocused && kind === "homeField") {
+        if (
+          opts?.leaveHomeFocused &&
+          (kind === "homeField" || kind === "explore")
+        ) {
           setSuppressHomeOpenUntilGesture(true);
           homeInputRef.current?.focus();
           return;
         }
-        if (kind === "explore") exploreBtnRef.current?.focus();
-        else if (kind === "phoneIcon") phoneBtnRef.current?.focus();
-        else if (kind === "homeField") {
+        if (kind === "phoneIcon") phoneBtnRef.current?.focus();
+        else if (kind === "homeField" || kind === "explore") {
           setSuppressHomeOpenUntilGesture(true);
           homeInputRef.current?.focus();
         }
@@ -321,11 +323,12 @@ export function NavSearchProvider({
 
     if (event.key === "Escape") {
       event.preventDefault();
+      const leaveFieldFocused = kind === "homeField" || kind === "explore";
       closePanel({
-        leaveHomeFocused: kind === "homeField",
-        restoreFocus: kind !== "homeField",
+        leaveHomeFocused: leaveFieldFocused,
+        restoreFocus: !leaveFieldFocused,
       });
-      if (kind === "homeField") setSuppressHomeOpenUntilGesture(true);
+      if (leaveFieldFocused) setSuppressHomeOpenUntilGesture(true);
       return;
     }
 
@@ -359,12 +362,12 @@ export function NavSearchProvider({
     setCustomTourOpen(false);
     const kind = restoreTriggerRef.current;
     requestAnimationFrame(() => {
-      if (kind === "explore") exploreBtnRef.current?.focus();
-      else if (kind === "phoneIcon") phoneBtnRef.current?.focus();
-      else {
-        setSuppressHomeOpenUntilGesture(true);
-        homeInputRef.current?.focus();
+      if (kind === "phoneIcon") {
+        phoneBtnRef.current?.focus();
+        return;
       }
+      setSuppressHomeOpenUntilGesture(true);
+      homeInputRef.current?.focus();
     });
   };
 

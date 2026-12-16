@@ -48,6 +48,12 @@ vi.mock("@/components/cards/CityCard", () => ({
   ),
 }));
 
+vi.mock("@/components/shared/nav-search/NavSearch", () => ({
+  NavSearchExploreFilterField: () => (
+    <div data-testid="explore-filter-search" />
+  ),
+}));
+
 const initialData = [
   {
     id: "1",
@@ -609,6 +615,59 @@ describe("ExploreCatalogClient country filters", () => {
     expect(screen.getByTestId("explore-country-chips")).toBeInTheDocument();
 
     mockedCountryQuery = "zz";
+    mockedGetExploreCatalogPage.mockClear();
+    mockedGetExploreCatalogPage.mockResolvedValue({
+      success: true,
+      data: initialData,
+      totalHits: 2,
+    });
+
+    await act(async () => {
+      rerender(
+        <ExploreCatalogClient
+          initialData={initialData}
+          totalHits={2}
+          initialSortAscending={true}
+          completeCountryList={completeCountryList}
+          featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+        />,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenCalledWith(1, [], true);
+    });
+    expect(
+      screen.queryByTestId("explore-country-chips"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("clears the picker when ?country= appears empty after an absent param", async () => {
+    mockedCountryQuery = null;
+    mockedGetExploreCatalogPage.mockResolvedValue({
+      success: true,
+      data: [initialData[1]],
+      totalHits: 1,
+    });
+
+    const { rerender } = render(
+      <ExploreCatalogClient
+        initialData={initialData}
+        totalHits={2}
+        initialSortAscending={true}
+        completeCountryList={completeCountryList}
+        featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+      />,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Portugal" }));
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenCalledWith(1, ["PT"], true);
+    });
+    expect(screen.getByTestId("explore-country-chips")).toBeInTheDocument();
+
+    mockedCountryQuery = "";
     mockedGetExploreCatalogPage.mockClear();
     mockedGetExploreCatalogPage.mockResolvedValue({
       success: true,
