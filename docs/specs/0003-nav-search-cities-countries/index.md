@@ -1,7 +1,7 @@
 # 0003. Nav search for cities and countries
 
 **Date**: 2026-12-15
-**Status**: Proposed
+**Status**: In Progress
 
 ## Summary
 
@@ -154,12 +154,12 @@ See the [local cross-check and proposed acceptance addendum](./cross-check.md).
 
 Tracer Bullet: the first tasks stand up a real search on the live marketing nav with the real catalogue, through to a tour page. Later tasks thicken the same path (countries, the Explore exception, phone, home, failure). There is no schema migration. There is no analytics task.
 
-1. Plain index builder and `matchDestinations`, with unit tests for the case insensitive slug join, skipped place names, stale paths, paths whose product belongs to another city, ranks, the tie break, the cap, and empty input. Satisfies **AC-7**, **AC-8**, **AC-10**, **AC-15**.
-2. Wide icon panel on the marketing nav, including Explore: open, placeholder, accessible name, Escape, outside click, and a city row that opens the tour page. Satisfies **AC-1**, **AC-8**, **AC-12**, **AC-13**.
-3. Suggestions, bold, the empty state, the custom tour form, and Browse all hidden on Explore. Satisfies **AC-4**, **AC-6**, **AC-9**, **AC-10**, **AC-15**.
-4. Country rows, the Explore client reading `country` after load and when it changes, the picker clearing that query, unknown codes, and the canonical address. Satisfies **AC-8**, **AC-14**, **AC-16**.
-5. Phone full screen search, and the home 400px field slot visible on load. Satisfies **AC-2**, **AC-3**.
-6. One fetch for the visit that does not block paint, loading and error copy (including a failed Sanity read), and no search on the checkout navbar or the root 404. Satisfies **AC-5**, **AC-11**, **AC-16**.
+1. [x] Plain index builder and `matchDestinations`, with unit tests for the case insensitive slug join, skipped place names, stale paths, paths whose product belongs to another city, ranks, the tie break, the cap, and empty input. Satisfies **AC-7**, **AC-8**, **AC-10**, **AC-15**.
+2. [x] Wide icon panel on the marketing nav, including Explore: open, placeholder, accessible name, Escape, outside click, and a city row that opens the tour page. Satisfies **AC-1**, **AC-8**, **AC-12**, **AC-13**.
+3. [x] Suggestions, bold, the empty state, the custom tour form, and Browse all hidden on Explore. Satisfies **AC-4**, **AC-6**, **AC-9**, **AC-10**, **AC-15**.
+4. [x] Country rows, the Explore client reading `country` after load and when it changes, the picker clearing that query, unknown codes, and the canonical address. Satisfies **AC-8**, **AC-14**, **AC-16**.
+5. [x] Phone full screen search, and the home 400px field slot visible on load. Satisfies **AC-2**, **AC-3**.
+6. [x] One fetch for the visit that does not block paint, loading and error copy (including a failed Sanity read), and no search on the checkout navbar or the root 404. Satisfies **AC-5**, **AC-11**, **AC-16**.
 
 ## Consequences
 

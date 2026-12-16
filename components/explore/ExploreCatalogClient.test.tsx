@@ -1,12 +1,26 @@
 import React from "react";
-import { render, screen, within, fireEvent } from "@testing-library/react";
+import {
+  act,
+  render,
+  screen,
+  within,
+  waitFor,
+} from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import ExploreCatalogClient from "./ExploreCatalogClient";
 
 const mockedGetExploreCatalogPage = vi.fn();
+let mockedCountryQuery: string | null = null;
+
+vi.mock("next/navigation", () => ({
+  useSearchParams: () => ({
+    get: (key: string) => (key === "country" ? mockedCountryQuery : null),
+  }),
+}));
 
 beforeEach(() => {
+  mockedCountryQuery = null;
   mockedGetExploreCatalogPage.mockReset();
   mockedEnrichListingCardsIfFlagged.mockReset();
   mockedEnrichListingCardsIfFlagged.mockImplementation(
@@ -31,6 +45,12 @@ vi.mock("@/components/cards/CityCard", () => ({
     <div data-testid="city-card-list">
       {cities.map((c) => c.title).join(",")}
     </div>
+  ),
+}));
+
+vi.mock("@/components/shared/nav-search/NavSearch", () => ({
+  NavSearchExploreFilterField: () => (
+    <div data-testid="explore-filter-search" />
   ),
 }));
 
@@ -517,7 +537,7 @@ describe("ExploreCatalogClient country filters", () => {
       });
     });
 
-    render(
+    const { rerender } = render(
       <ExploreCatalogClient
         initialData={initialData}
         totalHits={40}
@@ -529,21 +549,202 @@ describe("ExploreCatalogClient country filters", () => {
 
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Load more tours" }));
-    fireEvent.click(screen.getByRole("button", { name: "Portugal" }));
+    expect(
+      screen.getByRole("button", { name: "Select country" }),
+    ).toBeDisabled();
 
-    resolvePageTwo({
-      success: true,
-      data: [stalePageCard],
-      totalHits: 40,
+    // URL country apply can run while load-more is in flight (picker is disabled).
+    mockedCountryQuery = "PT";
+    await act(async () => {
+      rerender(
+        <ExploreCatalogClient
+          initialData={initialData}
+          totalHits={40}
+          initialSortAscending={true}
+          completeCountryList={completeCountryList}
+          featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+        />,
+      );
     });
 
-    await vi.waitFor(() => {
+    await act(async () => {
+      resolvePageTwo({
+        success: true,
+        data: [stalePageCard],
+        totalHits: 40,
+      });
+    });
+
+    await waitFor(() => {
       expect(screen.getByTestId("city-card-list")).toHaveTextContent(
         "Porto Walk",
       );
+      expect(screen.getByTestId("city-card-list")).not.toHaveTextContent(
+        "Athens Walk",
+      );
+      expect(screen.getByTestId("city-card-list")).not.toHaveTextContent(
+        "Stale Page Walk",
+      );
+      expect(
+        screen.getByRole("button", { name: "Select country" }),
+      ).not.toBeDisabled();
     });
-    expect(screen.getByTestId("city-card-list")).not.toHaveTextContent(
-      "Stale Page Walk",
+  });
+
+  it("clears the country filter when ?country= changes to an unknown code", async () => {
+    mockedCountryQuery = "PT";
+    mockedGetExploreCatalogPage.mockResolvedValue({
+      success: true,
+      data: initialData,
+      totalHits: 2,
+    });
+
+    const { rerender } = render(
+      <ExploreCatalogClient
+        initialData={initialData}
+        totalHits={2}
+        initialSortAscending={true}
+        completeCountryList={completeCountryList}
+        featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+      />,
     );
+
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenCalledWith(1, ["PT"], true);
+    });
+    expect(screen.getByTestId("explore-country-chips")).toBeInTheDocument();
+
+    mockedCountryQuery = "zz";
+    mockedGetExploreCatalogPage.mockClear();
+    mockedGetExploreCatalogPage.mockResolvedValue({
+      success: true,
+      data: initialData,
+      totalHits: 2,
+    });
+
+    await act(async () => {
+      rerender(
+        <ExploreCatalogClient
+          initialData={initialData}
+          totalHits={2}
+          initialSortAscending={true}
+          completeCountryList={completeCountryList}
+          featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+        />,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenCalledWith(1, [], true);
+    });
+    expect(
+      screen.queryByTestId("explore-country-chips"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("clears the picker when ?country= appears empty after an absent param", async () => {
+    mockedCountryQuery = null;
+    mockedGetExploreCatalogPage.mockResolvedValue({
+      success: true,
+      data: [initialData[1]],
+      totalHits: 1,
+    });
+
+    const { rerender } = render(
+      <ExploreCatalogClient
+        initialData={initialData}
+        totalHits={2}
+        initialSortAscending={true}
+        completeCountryList={completeCountryList}
+        featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+      />,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Portugal" }));
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenCalledWith(1, ["PT"], true);
+    });
+    expect(screen.getByTestId("explore-country-chips")).toBeInTheDocument();
+
+    mockedCountryQuery = "";
+    mockedGetExploreCatalogPage.mockClear();
+    mockedGetExploreCatalogPage.mockResolvedValue({
+      success: true,
+      data: initialData,
+      totalHits: 2,
+    });
+
+    await act(async () => {
+      rerender(
+        <ExploreCatalogClient
+          initialData={initialData}
+          totalHits={2}
+          initialSortAscending={true}
+          completeCountryList={completeCountryList}
+          featuredCountries={[{ countryCode: "PT", country: "Portugal" }]}
+        />,
+      );
+    });
+
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenCalledWith(1, [], true);
+    });
+    expect(
+      screen.queryByTestId("explore-country-chips"),
+    ).not.toBeInTheDocument();
+  });
+
+  it("restores the last successful country selection when a later filter fails", async () => {
+    mockedGetExploreCatalogPage
+      .mockResolvedValueOnce({
+        success: true,
+        data: [initialData[1]],
+        totalHits: 1,
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        error: "failed",
+      });
+
+    render(
+      <ExploreCatalogClient
+        initialData={initialData}
+        totalHits={2}
+        initialSortAscending={true}
+        completeCountryList={completeCountryList}
+        featuredCountries={[
+          { countryCode: "PT", country: "Portugal" },
+          { countryCode: "GR", country: "Greece" },
+        ]}
+      />,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Portugal" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("explore-country-chips")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Portugal remove" }),
+      ).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Greece" }));
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenLastCalledWith(
+        1,
+        ["GR"],
+        true,
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Portugal remove" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Greece remove" }),
+      ).not.toBeInTheDocument();
+    });
   });
 });

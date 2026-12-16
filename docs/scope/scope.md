@@ -68,12 +68,13 @@ code in `components/tours/tour-image-gallery.tsx` · `app/globals.css` · `lib/b
 Add search in the site nav so visitors can find a city (each city is a tour product) or a country without digging through tours or explore. Mockups already exist; this slice ships the thin working path in the live nav.
 **Done when:** from the site nav on desktop and phone, a visitor can open search, type a city or country name, see matching results, and follow a result to the right catalogue page, without using the tours or explore browse paths.
 - [x] Design it (spec): `/architect nav bar search for cities and countries`
-- [ ] Build it: `/develop nav bar search for cities and countries`
-   - [ ] Index and matcher (slug join, ranks, bold ranges): AC-7, AC-8, AC-10, AC-15
-   - [ ] Wide nav search through a city result, suggestions, and the empty state: AC-1, AC-4, AC-6, AC-8, AC-9, AC-10, AC-12, AC-13, AC-15
-   - [ ] Country rows and the Explore country address: AC-8, AC-14, AC-16
-   - [ ] Phone, home field, shared fetch, and pages with no search: AC-2, AC-3, AC-5, AC-11, AC-16
+- [x] Build it: `/develop nav bar search for cities and countries`
+   - [x] Index and matcher (slug join, ranks, bold ranges): AC-7, AC-8, AC-10, AC-15
+   - [x] Wide nav search through a city result, suggestions, and the empty state: AC-1, AC-4, AC-6, AC-8, AC-9, AC-10, AC-12, AC-13, AC-15
+   - [x] Country rows and the Explore country address: AC-8, AC-14, AC-16
+   - [x] Phone, home field, shared fetch, and pages with no search: AC-2, AC-3, AC-5, AC-11, AC-16
 spec [0003](../specs/0003-nav-search-cities-countries/index.md)
+code in `components/shared/nav-search/` · `lib/search/` · `components/shared/Navbar.tsx` · `components/explore/ExploreCatalogClient.tsx`
 
 ## Deferred
 Out of scope for the current build pass, kept so the plan stays honest.

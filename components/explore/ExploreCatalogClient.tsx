@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useRef } from "react";
+import React, { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import CityCard from "@/components/cards/CityCard";
 import {
@@ -11,6 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getExploreCatalogPage } from "@/lib/explore/tour.actions";
+import {
+  parseExploreCountryQuery,
+  stripExploreCountryFromAddress,
+} from "@/lib/explore/country-query";
 import { enrichListingCardsIfFlagged } from "@/lib/city-cards/enrich-listing-cards-if-flagged";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CityCardData } from "@/types/bokun";
@@ -18,6 +23,7 @@ import { X } from "lucide-react";
 import ExploreCountryPicker, {
   type ExploreCountryOption,
 } from "@/components/explore/ExploreCountryPicker";
+import { NavSearchExploreFilterField } from "@/components/shared/nav-search/NavSearch";
 
 const PAGE_SIZE = 20;
 
@@ -74,6 +80,11 @@ export default function ExploreCatalogClient({
   const [loadingFilter, setLoadingFilter] = useState(false);
   const [sortAscending, setSortAscending] = useState(initialSortAscending);
   const refreshRequestId = useRef(0);
+  /** Last country selection that successfully loaded results (not optimistic). */
+  const committedCountryCodesRef = useRef<string[]>([]);
+  const searchParams = useSearchParams();
+  const countryQuery = searchParams.get("country");
+  const appliedCountryQueryRef = useRef<string | null>(null);
 
   const visibleList = useMemo(
     () => accumulatedList.slice(0, visibleCount),
@@ -142,15 +153,16 @@ export default function ExploreCatalogClient({
     hasMoreFilteredToShow || (hasMorePages && accumulatedList.length > 0);
 
   const selectCountry = useCallback(
-    async (countryCodes: string[]) => {
+    async (
+      countryCodes: string[],
+      options?: { fromUrl?: boolean },
+    ) => {
       const reqId = ++refreshRequestId.current;
       // Optimistic UI: update chips / picker selection immediately so Clear all
       // and toggles don't leave stale chips over a loading grid.
-      let previousCodes: string[] = [];
-      setSelectedCountryCodes((prev) => {
-        previousCodes = prev;
-        return countryCodes;
-      });
+      setSelectedCountryCodes(countryCodes);
+      // Supersede any in-flight load-more so its finally cannot leave controls stuck.
+      setLoadingMore(false);
       setLoadingFilter(true);
       try {
         const result = await getExploreCatalogPage(
@@ -165,25 +177,66 @@ export default function ExploreCatalogClient({
             cardsWidgetUpdate,
           );
           if (reqId !== refreshRequestId.current) return;
+          committedCountryCodesRef.current = [...countryCodes];
           setAccumulatedList(enriched);
           setVisibleCount(PAGE_SIZE);
           setCurrentPage(1);
           if (result.totalHits != null) setTotalHitsView(result.totalHits);
-          posthog.capture("explore_filter_changed", {
-            country_count: countryCodes.length,
-            result_count: result.totalHits ?? enriched.length,
-          });
-        } else {
-          setSelectedCountryCodes(previousCodes);
+          if (!options?.fromUrl) {
+            stripExploreCountryFromAddress();
+            posthog.capture("explore_filter_changed", {
+              country_count: countryCodes.length,
+              result_count: result.totalHits ?? enriched.length,
+            });
+          }
+        } else if (reqId === refreshRequestId.current) {
+          setSelectedCountryCodes([...committedCountryCodesRef.current]);
         }
       } catch {
-        setSelectedCountryCodes(previousCodes);
+        if (reqId === refreshRequestId.current) {
+          setSelectedCountryCodes([...committedCountryCodesRef.current]);
+        }
       } finally {
         if (reqId === refreshRequestId.current) setLoadingFilter(false);
       }
     },
     [sortAscending, cardsWidgetUpdate],
   );
+
+  // Apply `?country=XX` after load and when the param changes (AC-14).
+  useEffect(() => {
+    const parsed = parseExploreCountryQuery(countryQuery);
+    const known =
+      parsed &&
+      completeCountryList.some(
+        (row) => row.countryCode.trim().toUpperCase() === parsed,
+      )
+        ? parsed
+        : null;
+
+    // Absent (`null`) and present-empty (`""`) must not share a signature, or a
+    // later `?country=` would skip empty-filter handling after a no-param visit.
+    const signature =
+      known ??
+      (countryQuery == null ? "__absent__" : `__none__:${countryQuery}`);
+    if (appliedCountryQueryRef.current === signature) return;
+    appliedCountryQueryRef.current = signature;
+
+    if (!known) {
+      // Absent param: leave the picker selection alone (picker already owns it).
+      if (countryQuery == null) return;
+      // Present but empty, unknown, or malformed: clear selection, keep the address.
+      void selectCountry([], { fromUrl: true });
+      return;
+    }
+
+    const matchedCode =
+      completeCountryList.find(
+        (row) => row.countryCode.trim().toUpperCase() === known,
+      )?.countryCode ?? known;
+
+    void selectCountry([matchedCode], { fromUrl: true });
+  }, [countryQuery, completeCountryList, selectCountry]);
 
   const applySortOrder = useCallback(
     async (asc: boolean) => {
@@ -304,6 +357,8 @@ export default function ExploreCatalogClient({
               </div>
             </>
           ) : null}
+
+          <NavSearchExploreFilterField className="ml-auto shrink-0" />
         </div>
       </div>
 

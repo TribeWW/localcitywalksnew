@@ -2,7 +2,7 @@ import type { ReactNode } from "react";
 import { cookies } from "next/headers";
 
 import Footer from "@/components/shared/Footer";
-import { SiteNavbar } from "@/components/shared/SiteNavbar";
+import { MarketingBrowseChrome } from "@/components/shared/MarketingBrowseChrome";
 import { PromoBanner } from "@/components/shared/PromoBanner";
 import {
   isPromoDismissedForCampaign,
@@ -44,8 +44,7 @@ export default async function MarketingGroupLayout({
           initialNowIso={now.toISOString()}
         />
       ) : null}
-      <SiteNavbar />
-      {children}
+      <MarketingBrowseChrome>{children}</MarketingBrowseChrome>
       <Footer />
     </>
   );

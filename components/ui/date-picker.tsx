@@ -183,9 +183,14 @@ const DatePicker = ({
               WIDGET_DROPDOWN_TRIGGER_LAYOUT_CLASS,
               // Button `has-[>svg]:px-3` would shrink pl-10 and overlap BookingWidgetField icon
               "has-[>svg]:pl-10 has-[>svg]:pr-3.5",
+              // Override secondary-outline invert hover (white text on white fill)
+              "hover:bg-white hover:text-foreground",
+              !value && "text-muted-foreground hover:text-muted-foreground",
             )
-          : "w-full justify-start text-left text-base font-normal",
-        !value && "text-muted-foreground",
+          : cn(
+              "w-full justify-start text-left text-base font-normal",
+              !value && "text-muted-foreground",
+            ),
         className,
       )}
       disabled={disabled}

@@ -46,6 +46,7 @@ import { TourJsonLd } from "@/components/seo/TourJsonLd";
 import TourImageGallery from "@/components/tours/tour-image-gallery";
 import FaqAccordion from "@/components/tours/faq-accordion";
 import sanitizeHtml from "sanitize-html";
+import { resolveTourProductId } from "@/lib/tours/resolve-tour-product-id";
 
 /**
  * Resolves tour page SEO metadata from Sanity overrides and city-templated code fallbacks.
@@ -84,8 +85,10 @@ export default async function TourPage({
 
   const cardsWidgetUpdateEnabled = await cardsWidgetUpdate();
 
-  const id = extractTourIdFromSlug(slug);
-  if (!id) notFound();
+  const requestedId = extractTourIdFromSlug(slug);
+  if (!requestedId) notFound();
+
+  const id = resolveTourProductId(requestedId);
 
   const [detail, tourSeo] = await Promise.all([
     getTourDetailById(id),

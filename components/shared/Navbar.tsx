@@ -24,10 +24,15 @@ import {
   TooltipProvider,
   TooltipTrigger,
 } from "@/components/ui/tooltip";
+import {
+  ExploreToursLink,
+  NavSearchHomeField,
+  NavSearchPhoneButton,
+} from "@/components/shared/nav-search/NavSearch";
 import { cn } from "@/lib/utils";
 
 const LOGO_SRC = "/logo-long-dark.svg";
-const SMILO_SRC = "/illustrations/smilo.svg"; // adjust to your asset path
+const SMILO_SRC = "/illustrations/smilo.svg";
 /** Mirrors Tailwind's lg breakpoint. */
 const NAV_DESKTOP_QUERY = "(min-width: 1024px)";
 
@@ -37,6 +42,8 @@ interface NavbarProps {
   variant?: NavbarVariant;
   /** Sticky position is opt-in, independent of the visual variant (only the homepage uses it). */
   sticky?: boolean;
+  /** Notifies the marketing search provider when the menu sheet opens or closes. */
+  onMenuOpenChange?: (open: boolean) => void;
 }
 
 /** Homepage (hero variant): scroll distance before the navbar turns white. */
@@ -50,12 +57,6 @@ const FOCUS_RING =
 /** Icon button: 48px on mobile (touch target), 40px from lg. Light grey circle on hover. */
 const NAV_ICON_BUTTON = cn(
   "flex size-12 shrink-0 cursor-pointer items-center justify-center rounded-full text-brand-dark transition-colors duration-150 hover:bg-pearl-gray lg:size-10",
-  FOCUS_RING,
-);
-
-/** Text navigation action (Explore tours). */
-const NAV_TEXT_ACTION = cn(
-  "inline-flex h-10 items-center gap-2 whitespace-nowrap px-2 text-sm font-medium text-brand-dark decoration-1 underline-offset-[3px] hover:underline",
   FOCUS_RING,
 );
 
@@ -77,6 +78,7 @@ const CONTACT: NavItem = {
   icon: MailIcon,
 };
 const MENU_ITEMS: NavItem[] = [EXPLORE, ABOUT, CONTACT];
+const DESKTOP_ICON_ITEMS: NavItem[] = [ABOUT, CONTACT];
 
 /** True once the page has scrolled past the threshold. Only listens when needed. */
 function useScrolled(enabled: boolean) {
@@ -96,11 +98,18 @@ function useScrolled(enabled: boolean) {
 export default function Navbar({
   variant = "default",
   sticky = false,
+  onMenuOpenChange,
 }: NavbarProps) {
   const isHero = variant === "hero";
   const isMinimal = variant === "minimal";
   const scrolled = useScrolled(isHero || sticky);
   const blended = isHero && !scrolled;
+  const [menuOpen, setMenuOpen] = useState(false);
+
+  const setMenuOpenSafe = (next: boolean) => {
+    setMenuOpen(next);
+    onMenuOpenChange?.(next);
+  };
 
   return (
     <header
@@ -134,21 +143,20 @@ export default function Navbar({
             className="h-8 w-auto"
           />
         </Link>
+
+        {!isMinimal && isHero ? <NavSearchHomeField /> : null}
+
         {!isMinimal && (
           <div className="flex shrink-0 items-center gap-2">
-            <Link
-              href={EXPLORE.href}
-              className={cn(NAV_TEXT_ACTION, "hidden lg:inline-flex")}
-            >
-              {EXPLORE.label}
-            </Link>
+            <ExploreToursLink className="hidden lg:inline-flex" />
+            <NavSearchPhoneButton />
             <span
               aria-hidden="true"
               className="hidden h-6 w-px bg-border lg:block"
             />
             <TooltipProvider delayDuration={200}>
               <div className="hidden items-center gap-2 lg:flex">
-                {[ABOUT, CONTACT].map(({ label, href, icon: Icon }) => (
+                {DESKTOP_ICON_ITEMS.map(({ label, href, icon: Icon }) => (
                   <Tooltip key={href}>
                     <TooltipTrigger asChild>
                       <Link
@@ -171,7 +179,7 @@ export default function Navbar({
                 ))}
               </div>
             </TooltipProvider>
-            <MobileMenu />
+            <MobileMenu open={menuOpen} onOpenChange={setMenuOpenSafe} />
           </div>
         )}
       </div>
@@ -179,22 +187,25 @@ export default function Navbar({
   );
 }
 
-function MobileMenu() {
-  const [open, setOpen] = useState(false);
-
-  // The menu is mobile-only: close it if the window grows to desktop width.
+function MobileMenu({
+  open,
+  onOpenChange,
+}: {
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   useEffect(() => {
     if (!open) return;
     const mql = window.matchMedia(NAV_DESKTOP_QUERY);
     const onChange = () => {
-      if (mql.matches) setOpen(false);
+      if (mql.matches) onOpenChange(false);
     };
     mql.addEventListener("change", onChange);
     return () => mql.removeEventListener("change", onChange);
-  }, [open]);
+  }, [open, onOpenChange]);
 
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={onOpenChange}>
       <SheetTrigger asChild>
         <button
           type="button"
@@ -205,7 +216,6 @@ function MobileMenu() {
         </button>
       </SheetTrigger>
 
-      {/* Full screen on phones, 480px panel on tablets. overflow-hidden crops Smilo at the right edge. */}
       <SheetContent
         side="right"
         aria-describedby={undefined}
@@ -213,7 +223,6 @@ function MobileMenu() {
       >
         <SheetTitle className="sr-only">Menu</SheetTitle>
 
-        {/* Smilo peeking in from the right edge (decorative), hidden on screens under 640px tall. */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute -right-28 bottom-16 hidden [@media(min-height:640px)]:block"
