@@ -82,6 +82,16 @@ export function NavSearchRows({
                 active ? "bg-section-bg" : "bg-white",
               )}
               onClick={(event) => {
+                if (
+                  event.defaultPrevented ||
+                  event.button !== 0 ||
+                  event.metaKey ||
+                  event.altKey ||
+                  event.ctrlKey ||
+                  event.shiftKey
+                ) {
+                  return;
+                }
                 event.preventDefault();
                 onChoose(row);
               }}

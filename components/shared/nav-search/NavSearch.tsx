@@ -5,6 +5,7 @@
  */
 
 import Link from "next/link";
+import { useEffect, useRef } from "react";
 import {
   ArrowRightIcon,
   SearchIcon,
@@ -22,6 +23,19 @@ import {
   useNavSearch,
 } from "@/components/shared/nav-search/NavSearchContext";
 import { cn } from "@/lib/utils";
+
+/** Selector for tabbable elements inside the phone search focus trap. */
+const FOCUSABLE_SELECTOR =
+  'a[href], button:not([disabled]), textarea:not([disabled]), input:not([disabled]), select:not([disabled]), [tabindex]:not([tabindex="-1"])';
+
+function getFocusableElements(container: HTMLElement): HTMLElement[] {
+  return Array.from(
+    container.querySelectorAll<HTMLElement>(FOCUSABLE_SELECTOR),
+  ).filter(
+    (element) =>
+      element.tabIndex !== -1 && !element.hasAttribute("disabled"),
+  );
+}
 
 const FOCUS_RING =
   "outline-none focus-visible:ring-3 focus-visible:ring-brand-dark focus-visible:ring-offset-3";
@@ -97,6 +111,7 @@ export function NavSearchCustomTour() {
 export function NavSearchHomeField() {
   const {
     open,
+    triggerKind,
     query,
     setQuery,
     listId,
@@ -110,6 +125,7 @@ export function NavSearchHomeField() {
     suppressHomeOpenUntilGesture,
     setSuppressHomeOpenUntilGesture,
   } = useNavSearch();
+  const homeOpen = open && triggerKind === "homeField";
 
   return (
     <div
@@ -125,7 +141,7 @@ export function NavSearchHomeField() {
           id="nav-search-home-input"
           type="search"
           role="combobox"
-          aria-expanded={open}
+          aria-expanded={homeOpen}
           aria-controls={listId}
           aria-autocomplete="list"
           aria-activedescendant={activeOptionId}
@@ -138,13 +154,13 @@ export function NavSearchHomeField() {
           onChange={(event) => {
             setSuppressHomeOpenUntilGesture(false);
             setQuery(event.target.value);
-            if (!open) void openPanel("homeField");
+            if (!homeOpen) void openPanel("homeField");
           }}
           onClick={() => {
             if (suppressHomeOpenUntilGesture) {
               setSuppressHomeOpenUntilGesture(false);
             }
-            if (!open) void openPanel("homeField");
+            if (!homeOpen) void openPanel("homeField");
           }}
           onKeyDown={(event) => {
             if (
@@ -158,7 +174,7 @@ export function NavSearchHomeField() {
           }}
         />
       </div>
-      {open ? (
+      {homeOpen ? (
         <div
           ref={desktopPanelRef}
           className={cn(
@@ -176,6 +192,7 @@ export function NavSearchHomeField() {
 export function NavSearchExploreTrigger() {
   const {
     open,
+    triggerKind,
     query,
     setQuery,
     listId,
@@ -189,24 +206,25 @@ export function NavSearchExploreTrigger() {
     closePanel,
     onFieldKeyDown,
   } = useNavSearch();
+  const exploreOpen = open && triggerKind === "explore";
 
   return (
     <div className="relative hidden lg:block" ref={desktopAnchorRef}>
       <button
         ref={exploreBtnRef}
         type="button"
-        className={cn(NAV_TEXT_ACTION, open && "bg-section-bg")}
-        aria-expanded={open}
-        aria-controls={open ? listId : undefined}
+        className={cn(NAV_TEXT_ACTION, exploreOpen && "bg-section-bg")}
+        aria-expanded={exploreOpen}
+        aria-controls={exploreOpen ? listId : undefined}
         onClick={() => {
-          if (open) closePanel({ restoreFocus: false });
+          if (exploreOpen) closePanel({ restoreFocus: false });
           else void openPanel("explore");
         }}
       >
         <SearchIcon className="size-4" aria-hidden />
         Explore tours
       </button>
-      {open ? (
+      {exploreOpen ? (
         <div
           ref={desktopPanelRef}
           className={cn(
@@ -225,7 +243,7 @@ export function NavSearchExploreTrigger() {
                 id="nav-search-desktop-input"
                 type="search"
                 role="combobox"
-                aria-expanded={open}
+                aria-expanded={exploreOpen}
                 aria-controls={listId}
                 aria-autocomplete="list"
                 aria-activedescendant={activeOptionId}
@@ -284,11 +302,49 @@ export function NavSearchPhoneOverlay() {
     closePanel,
     onFieldKeyDown,
   } = useNavSearch();
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const phoneOpen = open && triggerKind === "phoneIcon";
 
-  if (!open || triggerKind !== "phoneIcon") return null;
+  useEffect(() => {
+    if (!phoneOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key !== "Tab" || !dialogRef.current) {
+        return;
+      }
+
+      const focusable = getFocusableElements(dialogRef.current);
+      if (focusable.length === 0) {
+        return;
+      }
+
+      const first = focusable[0]!;
+      const last = focusable[focusable.length - 1]!;
+      const active = document.activeElement as HTMLElement | null;
+
+      if (event.shiftKey) {
+        if (active === first || !dialogRef.current.contains(active)) {
+          event.preventDefault();
+          last.focus();
+        }
+        return;
+      }
+
+      if (active === last || !dialogRef.current.contains(active)) {
+        event.preventDefault();
+        first.focus();
+      }
+    };
+
+    document.addEventListener("keydown", handleKeyDown);
+    return () => document.removeEventListener("keydown", handleKeyDown);
+  }, [phoneOpen]);
+
+  if (!phoneOpen) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label="Search"
@@ -347,7 +403,12 @@ export function NavSearchPhoneOverlay() {
             size="lg"
             className="w-full"
           >
-            <Link href="/explore">Browse all walking tours</Link>
+            <Link
+              href="/explore"
+              onClick={() => closePanel({ restoreFocus: false })}
+            >
+              Browse all walking tours
+            </Link>
           </Button>
         </div>
       ) : null}
@@ -369,6 +430,7 @@ function NavSearchPanelBody({
     listId,
     hideBrowseAll,
     chooseRow,
+    closePanel,
     openCustomTour,
   } = useNavSearch();
 
@@ -484,6 +546,7 @@ function NavSearchPanelBody({
             "flex h-12 shrink-0 items-center justify-between gap-2 border-t border-border px-4 text-sm font-medium text-brand-dark no-underline transition-colors duration-150 hover:bg-section-bg",
             FOCUS_RING,
           )}
+          onClick={() => closePanel({ restoreFocus: false })}
         >
           <span>Browse all walking tours</span>
           <ArrowRightIcon className="size-4" aria-hidden />

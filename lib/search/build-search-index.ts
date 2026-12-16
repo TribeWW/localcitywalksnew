@@ -41,10 +41,29 @@ export async function buildSearchIndex(): Promise<SearchIndexResult> {
     spotlightProductIds = null;
   }
 
-  const countryLabels = buildCompleteCountryList(catalog.cards).map((row) => ({
-    countryCode: row.countryCode.trim().toUpperCase(),
-    country: row.country,
-  }));
+  // buildCompleteCountryList keys by trimmed code without uppercasing, so
+  // casing variants can appear as separate rows; merge before the lookup.
+  const countryLabelsByCode = new Map<string, string>();
+  for (const row of buildCompleteCountryList(catalog.cards)) {
+    const code = row.countryCode.trim().toUpperCase();
+    if (!code) continue;
+    const currentLabel = countryLabelsByCode.get(code);
+    const incomingLabel = row.country.trim() || "Unknown";
+    const currentIsMissingOrUnknown =
+      !currentLabel ||
+      currentLabel.trim() === "" ||
+      currentLabel === "Unknown";
+    const incomingIsRealLabel = incomingLabel !== "Unknown";
+    if (
+      !countryLabelsByCode.has(code) ||
+      (currentIsMissingOrUnknown && incomingIsRealLabel)
+    ) {
+      countryLabelsByCode.set(code, incomingLabel);
+    }
+  }
+  const countryLabels = Array.from(countryLabelsByCode.entries()).map(
+    ([countryCode, country]) => ({ countryCode, country }),
+  );
 
   return buildSearchIndexFromSources({
     cards: catalog.cards,

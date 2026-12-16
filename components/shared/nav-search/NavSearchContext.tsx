@@ -114,6 +114,9 @@ export function NavSearchProvider({
   const desktopPanelRef = useRef<HTMLDivElement>(null);
   const desktopAnchorRef = useRef<HTMLDivElement>(null);
   const restoreTriggerRef = useRef<TriggerKind>("explore");
+  /** Bumped on each open and every close so deferred open focus can be invalidated. */
+  const openGenerationRef = useRef(0);
+  const openRef = useRef(false);
 
   const allRows: SearchDestinationRow[] = indexData
     ? [...indexData.countries, ...indexData.cities]
@@ -158,9 +161,11 @@ export function NavSearchProvider({
 
   const setOpenSafe = useCallback(
     (next: boolean) => {
+      openRef.current = next;
       setOpen(next);
       onOpenChange?.(next);
       if (!next) {
+        openGenerationRef.current += 1;
         setQuery("");
         setActiveIndex(0);
       }
@@ -185,12 +190,19 @@ export function NavSearchProvider({
   const openPanel = useCallback(
     async (kind: TriggerKind) => {
       if (menuOpen) return;
+      const generation = ++openGenerationRef.current;
       setTriggerKind(kind);
       restoreTriggerRef.current = kind;
       setSuppressHomeOpenUntilGesture(false);
       setOpenSafe(true);
       await ensureIndex();
+      if (openGenerationRef.current !== generation || !openRef.current) {
+        return;
+      }
       requestAnimationFrame(() => {
+        if (openGenerationRef.current !== generation || !openRef.current) {
+          return;
+        }
         if (kind === "phoneIcon") phoneInputRef.current?.focus();
         else homeInputRef.current?.focus();
       });

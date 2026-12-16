@@ -162,6 +162,8 @@ export default function ExploreCatalogClient({
         previousCodes = prev;
         return countryCodes;
       });
+      // Supersede any in-flight load-more so its finally cannot leave controls stuck.
+      setLoadingMore(false);
       setLoadingFilter(true);
       try {
         const result = await getExploreCatalogPage(
@@ -187,11 +189,13 @@ export default function ExploreCatalogClient({
               result_count: result.totalHits ?? enriched.length,
             });
           }
-        } else {
+        } else if (reqId === refreshRequestId.current) {
           setSelectedCountryCodes(previousCodes);
         }
       } catch {
-        setSelectedCountryCodes(previousCodes);
+        if (reqId === refreshRequestId.current) {
+          setSelectedCountryCodes(previousCodes);
+        }
       } finally {
         if (reqId === refreshRequestId.current) setLoadingFilter(false);
       }
@@ -215,7 +219,10 @@ export default function ExploreCatalogClient({
     appliedCountryQueryRef.current = signature;
 
     if (!known) {
-      // Unknown or malformed: leave the filter empty, keep the address.
+      // Absent param: leave the picker selection alone (picker already owns it).
+      if (countryQuery == null) return;
+      // Present but unknown or malformed: clear selection, keep the address.
+      void selectCountry([], { fromUrl: true });
       return;
     }
 

@@ -22,6 +22,22 @@ function productIdFromSlugSegment(slug: string): string | null {
   return /^\d+$/.test(last) ? last : null;
 }
 
+function decodePathSegment(segment: string): string | null {
+  try {
+    return decodeURIComponent(segment);
+  } catch {
+    return null;
+  }
+}
+
+function isForbiddenDotSegment(decoded: string): boolean {
+  return (
+    decoded === "." ||
+    decoded === ".." ||
+    decoded.includes("..")
+  );
+}
+
 /**
  * Parses a local tour path. Rejects absolute URLs, query, hash, backslash,
  * whitespace, traversal, and malformed segments.
@@ -50,17 +66,19 @@ export function parseLocalTourPagePath(
   const parts = rest.split("/");
   if (parts.length !== 2) return null;
 
-  const [citySegment, slugSegment] = parts;
+  const [rawCitySegment, rawSlugSegment] = parts;
+  if (!rawCitySegment || !rawSlugSegment) return null;
+
+  const citySegment = decodePathSegment(rawCitySegment);
+  const slugSegment = decodePathSegment(rawSlugSegment);
+  if (citySegment === null || slugSegment === null) return null;
   if (!citySegment || !slugSegment) return null;
   if (
-    citySegment === "." ||
-    citySegment === ".." ||
-    slugSegment === "." ||
-    slugSegment === ".."
+    isForbiddenDotSegment(citySegment) ||
+    isForbiddenDotSegment(slugSegment)
   ) {
     return null;
   }
-  if (citySegment.includes("..") || slugSegment.includes("..")) return null;
 
   const productId = productIdFromSlugSegment(slugSegment);
   if (!productId) return null;
