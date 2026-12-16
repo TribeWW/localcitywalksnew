@@ -1,6 +1,4 @@
 import { Suspense } from "react";
-import AboutUs from "@/components/home/AboutUs";
-import ContactSection from "@/components/home/ContactSection";
 import HomeSpotlight from "@/components/home/HomeSpotlight";
 import CustomTourBanner from "@/components/home/CustomTourBanner";
 import Reviews from "@/components/home/Reviews";
@@ -9,6 +7,7 @@ import { OrganizationJsonLd } from "@/components/seo/OrganizationJsonLd";
 import Image from "next/image";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
+import About from "@/components/home/About";
 
 /**
  * Renders the landing page layout with the reviews section.
@@ -103,7 +102,7 @@ export default async function Home() {
                   <Link href="/explore">Browse tours</Link>
                 </Button>
                 <Button asChild variant="secondary" size="lg">
-                  <Link href="#contact">Get in touch</Link>
+                  <Link href="/contact">Get in touch</Link>
                 </Button>
               </div>
             </div>
@@ -115,9 +114,6 @@ export default async function Home() {
           </div>
         </div>
       </main>
-      <AboutUs />
-      {/* Suspense keeps streaming async sections from shifting useId for
-          client forms below (ContactForm / CustomTourBanner Dialog). */}
       <Suspense fallback={null}>
         <HomeSpotlight />
       </Suspense>
@@ -127,7 +123,12 @@ export default async function Home() {
       <section className="my-8 px-4 md:px-0 mx-auto max-w-[1140px]">
         <CustomTourBanner />
       </section>
-      <ContactSection />
+      <section
+        className="my-8 px-4 md:px-0 mx-auto max-w-[1140px]"
+        aria-labelledby="about-title"
+      >
+        <About />
+      </section>
     </>
   );
 }

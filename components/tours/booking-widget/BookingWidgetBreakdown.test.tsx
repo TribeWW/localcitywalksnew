@@ -109,12 +109,10 @@ describe("BookingWidgetBreakdown — display invariants", () => {
       />,
     );
 
-    expect(screen.getByRole("alert")).toHaveTextContent(
-      "Max group size is 15",
-    );
+    expect(screen.getByRole("alert")).toHaveTextContent("Max group size is 15");
     expect(
       screen.getByRole("link", { name: "request a custom quote" }),
-    ).toHaveAttribute("href", "/#contact");
+    ).toHaveAttribute("href", "/contact");
   });
 
   it("empty invariant: shows prompt when showEmptyPrompt is true", () => {
@@ -156,7 +154,9 @@ describe("BookingWidgetBreakdown — display invariants", () => {
     );
 
     expect(screen.getByRole("alert")).toBeInTheDocument();
-    expect(container.querySelector("[aria-busy='true']")).not.toBeInTheDocument();
+    expect(
+      container.querySelector("[aria-busy='true']"),
+    ).not.toBeInTheDocument();
     expect(screen.queryByText("Total")).not.toBeInTheDocument();
   });
 });
