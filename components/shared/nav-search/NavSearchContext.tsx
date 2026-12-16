@@ -83,11 +83,14 @@ export function useNavSearch(): NavSearchContextValue {
 export function NavSearchProvider({
   hideBrowseAll = false,
   menuOpen = false,
+  pathname,
   onOpenChange,
   children,
 }: {
   hideBrowseAll?: boolean;
   menuOpen?: boolean;
+  /** When set, a marketing-route change closes search without restoring focus. */
+  pathname?: string;
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
 }) {
@@ -246,6 +249,14 @@ export function NavSearchProvider({
   useEffect(() => {
     if (menuOpen && open) setOpenSafe(false);
   }, [menuOpen, open, setOpenSafe]);
+
+  const pathnameRef = useRef(pathname);
+  useEffect(() => {
+    if (pathname == null) return;
+    if (pathnameRef.current === pathname) return;
+    pathnameRef.current = pathname;
+    closePanel({ restoreFocus: false });
+  }, [pathname, closePanel]);
 
   useEffect(() => {
     if (!open) return;

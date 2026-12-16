@@ -21,7 +21,11 @@ export function MarketingBrowseChrome({ children }: { children: ReactNode }) {
   const hideBrowseAll = pathname === "/explore";
 
   return (
-    <NavSearchProvider hideBrowseAll={hideBrowseAll} menuOpen={menuOpen}>
+    <NavSearchProvider
+      hideBrowseAll={hideBrowseAll}
+      menuOpen={menuOpen}
+      pathname={pathname}
+    >
       <SiteNavbar onMenuOpenChange={setMenuOpen} />
       {children}
       <NavSearchPhoneOverlay />

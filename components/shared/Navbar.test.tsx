@@ -1,6 +1,7 @@
 import { render, screen } from "@testing-library/react";
 import { describe, expect, it, vi } from "vitest";
 import Navbar from "./Navbar";
+import { NavSearchProvider } from "@/components/shared/nav-search/NavSearch";
 
 vi.mock("next/image", () => ({
   default: (props: React.ImgHTMLAttributes<HTMLImageElement>) => (
@@ -51,17 +52,21 @@ vi.mock("@/components/forms/TourRequestSuccessToast", () => ({
   default: () => null,
 }));
 
+function renderNavbar(ui: React.ReactElement) {
+  return render(<NavSearchProvider>{ui}</NavSearchProvider>);
+}
+
 describe("Navbar", () => {
-  it("uses Explore tours as the desktop search trigger", () => {
-    render(<Navbar />);
+  it("routes Explore tours to the explore page", () => {
+    renderNavbar(<Navbar />);
 
     expect(
-      screen.getByRole("button", { name: "Explore tours" }),
-    ).toBeInTheDocument();
+      screen.getByRole("link", { name: "Explore tours" }),
+    ).toHaveAttribute("href", "/explore");
   });
 
   it("routes About us to the about page", () => {
-    render(<Navbar />);
+    renderNavbar(<Navbar />);
 
     const aboutLinks = screen.getAllByRole("link", { name: "About us" });
     expect(aboutLinks.length).toBeGreaterThan(0);
@@ -71,7 +76,7 @@ describe("Navbar", () => {
   });
 
   it("shows a phone search control on the full nav", () => {
-    render(<Navbar />);
+    renderNavbar(<Navbar />);
 
     expect(
       screen.getByRole("button", { name: "Search cities and countries" }),
@@ -82,7 +87,7 @@ describe("Navbar", () => {
     render(<Navbar variant="minimal" />);
 
     expect(
-      screen.queryByRole("button", { name: "Explore tours" }),
+      screen.queryByRole("link", { name: "Explore tours" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Search cities and countries" }),

@@ -694,4 +694,57 @@ describe("ExploreCatalogClient country filters", () => {
       screen.queryByTestId("explore-country-chips"),
     ).not.toBeInTheDocument();
   });
+
+  it("restores the last successful country selection when a later filter fails", async () => {
+    mockedGetExploreCatalogPage
+      .mockResolvedValueOnce({
+        success: true,
+        data: [initialData[1]],
+        totalHits: 1,
+      })
+      .mockResolvedValueOnce({
+        success: false,
+        error: "failed",
+      });
+
+    render(
+      <ExploreCatalogClient
+        initialData={initialData}
+        totalHits={2}
+        initialSortAscending={true}
+        completeCountryList={completeCountryList}
+        featuredCountries={[
+          { countryCode: "PT", country: "Portugal" },
+          { countryCode: "GR", country: "Greece" },
+        ]}
+      />,
+    );
+
+    const user = userEvent.setup();
+    await user.click(screen.getByRole("button", { name: "Portugal" }));
+    await waitFor(() => {
+      expect(screen.getByTestId("explore-country-chips")).toBeInTheDocument();
+      expect(
+        screen.getByRole("button", { name: "Portugal remove" }),
+      ).toBeInTheDocument();
+    });
+
+    await user.click(screen.getByRole("button", { name: "Greece" }));
+    await waitFor(() => {
+      expect(mockedGetExploreCatalogPage).toHaveBeenLastCalledWith(
+        1,
+        ["GR"],
+        true,
+      );
+    });
+
+    await waitFor(() => {
+      expect(
+        screen.getByRole("button", { name: "Portugal remove" }),
+      ).toBeInTheDocument();
+      expect(
+        screen.queryByRole("button", { name: "Greece remove" }),
+      ).not.toBeInTheDocument();
+    });
+  });
 });

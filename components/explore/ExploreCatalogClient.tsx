@@ -80,6 +80,8 @@ export default function ExploreCatalogClient({
   const [loadingFilter, setLoadingFilter] = useState(false);
   const [sortAscending, setSortAscending] = useState(initialSortAscending);
   const refreshRequestId = useRef(0);
+  /** Last country selection that successfully loaded results (not optimistic). */
+  const committedCountryCodesRef = useRef<string[]>([]);
   const searchParams = useSearchParams();
   const countryQuery = searchParams.get("country");
   const appliedCountryQueryRef = useRef<string | null>(null);
@@ -158,11 +160,7 @@ export default function ExploreCatalogClient({
       const reqId = ++refreshRequestId.current;
       // Optimistic UI: update chips / picker selection immediately so Clear all
       // and toggles don't leave stale chips over a loading grid.
-      let previousCodes: string[] = [];
-      setSelectedCountryCodes((prev) => {
-        previousCodes = prev;
-        return countryCodes;
-      });
+      setSelectedCountryCodes(countryCodes);
       // Supersede any in-flight load-more so its finally cannot leave controls stuck.
       setLoadingMore(false);
       setLoadingFilter(true);
@@ -179,6 +177,7 @@ export default function ExploreCatalogClient({
             cardsWidgetUpdate,
           );
           if (reqId !== refreshRequestId.current) return;
+          committedCountryCodesRef.current = [...countryCodes];
           setAccumulatedList(enriched);
           setVisibleCount(PAGE_SIZE);
           setCurrentPage(1);
@@ -191,11 +190,11 @@ export default function ExploreCatalogClient({
             });
           }
         } else if (reqId === refreshRequestId.current) {
-          setSelectedCountryCodes(previousCodes);
+          setSelectedCountryCodes([...committedCountryCodesRef.current]);
         }
       } catch {
         if (reqId === refreshRequestId.current) {
-          setSelectedCountryCodes(previousCodes);
+          setSelectedCountryCodes([...committedCountryCodesRef.current]);
         }
       } finally {
         if (reqId === refreshRequestId.current) setLoadingFilter(false);
