@@ -124,7 +124,7 @@ export default async function Home() {
         <CustomTourBanner />
       </section>
       <section
-        className="my-8 bg-white px-4 pt-16 pb-0 md:px-8 lg:pb-16 mx-auto max-w-[1140px]"
+        className="px-4 pt-16 pb-0 md:px-8 lg:pb-16 mx-auto max-w-[1140px]"
         aria-labelledby="about-title"
       >
         <About />
