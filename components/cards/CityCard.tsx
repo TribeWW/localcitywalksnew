@@ -122,16 +122,18 @@ function MinimalCityCardItem({
         />
         <div className="absolute inset-0 bg-linear-to-b from-transparent via-transparent to-black/80" />
         <div className="text-shadow-photo absolute inset-0 flex flex-col justify-end p-6">
-          <span className="mb-1 text-sm font-medium text-white/90">Hello</span>
-          <h3 className="m-0 mb-2 text-xl leading-tight font-semibold text-white">
+          <span className="mb-1 text-base font-medium text-white/90">
+            Hello
+          </span>
+          <h3 className="m-0 mb-2 text-2xl leading-tight font-semibold text-white">
             {cityName}
           </h3>
-          <div className="flex items-center justify-between gap-2 text-sm text-white/80">
+          <div className="flex items-center justify-between gap-2 text-base text-white/80">
             <span className="min-w-0 truncate">
               {priceAmount ? (
                 <div>
                   From{" "}
-                  <span className="text-base font-semibold text-white">
+                  <span className="text-lg font-semibold text-white">
                     {priceAmount}
                   </span>{" "}
                   / adult
@@ -141,7 +143,12 @@ function MinimalCityCardItem({
               )}
             </span>
             {ratingLine ? (
-              <RatingDisplay variant="score" value={ratingLine} tone="white" />
+              <RatingDisplay
+                variant="score"
+                value={ratingLine}
+                tone="white"
+                size="medium"
+              />
             ) : null}
           </div>
         </div>

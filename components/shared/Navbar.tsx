@@ -254,7 +254,7 @@ function MobileMenu() {
                   <Link
                     href={href}
                     className={cn(
-                      "flex h-12 items-center gap-4 rounded-lg px-2 text-base font-medium text-brand-dark transition-colors duration-150 hover:bg-pearl-gray",
+                      "flex h-12 items-center gap-4 rounded-lg px-2 text-lg font-medium text-brand-dark transition-colors duration-150 hover:bg-pearl-gray",
                       FOCUS_RING,
                     )}
                   >
