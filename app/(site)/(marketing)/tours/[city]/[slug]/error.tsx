@@ -30,7 +30,7 @@ export default function TourPageError({
             Try again
           </Button>
           <Button asChild variant="secondary-outline">
-            <Link href="/#contact">Contact us</Link>
+            <Link href="/contact">Contact us</Link>
           </Button>
         </div>
       </div>

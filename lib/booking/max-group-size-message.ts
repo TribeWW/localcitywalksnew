@@ -8,7 +8,7 @@ import type { BookingWidgetMaxGroupSizeErrorCode } from "@/types/bokun";
 export const BOOKING_WIDGET_MAX_GROUP_SIZE_ERROR_CODE: BookingWidgetMaxGroupSizeErrorCode =
   "max_group_size_exceeded";
 
-/** Homepage contact section — matches Navbar `CONTACT_HREF`. */
+/** Homepage contact links — matches Navbar `CONTACT_HREF`. */
 export const BOOKING_WIDGET_CONTACT_HREF = "/contact";
 
 /** Structured quote error for max group size overflow. */

@@ -4,7 +4,7 @@ import { TextLink } from "@/components/shared/TextLink";
 
 const About = () => {
   return (
-    <div className="bg-white px-4 pt-16 pb-0 md:px-8 lg:pb-16">
+    <div className="">
       <div className="text-center">
         <SectionHeading
           size="large"

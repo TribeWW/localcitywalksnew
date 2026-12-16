@@ -14,7 +14,7 @@ export default function NotFound() {
             <Link href="/#cities">Browse tours</Link>
           </Button>
           <Button asChild variant="secondary-outline">
-            <Link href="/#contact">Contact us</Link>
+            <Link href="/contact">Contact us</Link>
           </Button>
         </div>
       </div>
