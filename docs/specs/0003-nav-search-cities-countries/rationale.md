@@ -6,7 +6,7 @@
 
 Visitors can browse Explore or open a tour they already know. The nav has no search. The full bar is the logo, Explore tours, about, contact, and a full screen menu on a phone. That bar is mounted by the marketing layout. Checkout uses a logo only bar. The root 404 page sits outside both route groups and paints its own logo only bar.
 
-Explore can filter by country, but that choice lives only in the page until a link carries `?country=`. Catalogue cards are one per tour product. Each card may already hold a `citySlug`. Sanity stores the same slug on `cityCode`. A helper elsewhere can rebuild a slug from a display name for old documents. Search must not use that helper. A rebuilt slug can miss the stored city, or join the wrong one.
+Explore can filter by country, but that choice lives only in the page until a link carries `?country=`. Catalogue cards are one per tour product. Each card's `citySlug` is built from the place name. Sanity `cityCode` prefers Bókun's city code when that code is longer than two characters, and otherwise uses the place name. The two stored strings often match, and they can differ. Search compares them as stored and does not rebuild either one. A helper elsewhere can rebuild a slug from a display name for old documents. Search must not use that helper. A rebuilt slug can miss the stored city, or join the wrong one.
 
 The mockup sets the two wide nav forms and the phone panel. Typing has to feel immediate. The catalogue snapshot Explore already caches is the source of names. The typed text stays on the device. This ticket does not record searches.
 
@@ -21,7 +21,7 @@ The server builds city and country rows from the full catalogue snapshot and fro
 **Pros**:
 - Typing does not wait on the network, and the rank rules live in a pure function you can test.
 - The country count is a count of stored slugs, so a second product does not inflate it.
-- The join cannot drift, because neither side is computed from a name at search time.
+- The join does not rebuild a slug at search time. When the stored card slug and the stored `cityCode` differ, that city is left out and logged.
 - No new search vendor, no new stored documents, and no analytics payload.
 
 **Cons**:
@@ -68,7 +68,7 @@ The browser sends the query, or a hosted product holds the list.
 
 You already cache the catalogue, and Sanity already stores the slug and the tour path. The hard part of this slice is the match rules and a join that does not invent slugs. A pure function over a prepared list keeps the ranks testable and keeps the query on the device. Asking the server on each letter, or paying a hosted index, spends complexity on typos and aliases you removed from the ticket.
 
-One row per card was the simpler map onto Explore, and it is the wrong count the moment a city has two products. The stored `citySlug` is the key you already persist. Comparing it to the stored `cityCode` uses the same string on both sides. Rebuilding that string from Toledo or Tromsø would reopen the legacy slug bugs on purpose.
+One row per card was the simpler map onto Explore, and it is the wrong count the moment a city has two products. The stored `citySlug` is the key you already persist. Comparing it to the stored `cityCode` uses those stored strings, ignoring case. They come from different fields, so they are not always the same string. Rebuilding either string from Toledo or Tromsø would reopen the legacy slug bugs on purpose.
 
 Explore's discovery bar is a different surface. Putting search there as well would make this ticket two products. The full nav already covers Explore. Hiding Browse all walking tours is the only Explore specific bit, and the marketing pathname check can do that next to the home field check.
 
