@@ -50,7 +50,11 @@ export function resetExploreCatalogCacheForTests(): void {
   inFlightSnapshotBuild = null;
 }
 
-function buildCompleteCountryList(items: CityCardData[]) {
+/**
+ * First real country label per code (Explore country list rule).
+ * Exported for nav search so city / country rows share the same labels.
+ */
+export function buildCompleteCountryList(items: CityCardData[]) {
   const byCode = new Map<string, string>();
   for (const item of items) {
     const code = item.countryCode?.trim();
@@ -68,6 +72,30 @@ function buildCompleteCountryList(items: CityCardData[]) {
   return Array.from(byCode.entries())
     .map(([countryCode, country]) => ({ countryCode, country }))
     .sort((a, b) => a.country.localeCompare(b.country));
+}
+
+/**
+ * Full explore catalogue cards for nav search (snapshot order, not mutated).
+ * Distinguishes rebuild failure from thrown errors for AC-11.
+ */
+export async function getExploreCatalogCardsForSearch(): Promise<
+  | { ok: true; cards: CityCardData[] }
+  | { ok: false; error: string }
+> {
+  try {
+    const built = await getOrBuildExploreCatalogSnapshot();
+    if (!built.ok) {
+      return { ok: false, error: built.error };
+    }
+    return { ok: true, cards: built.cards };
+  } catch (error) {
+    console.error("[nav-search] Catalogue snapshot failed", error);
+    return {
+      ok: false,
+      error:
+        error instanceof Error ? error.message : "Catalogue snapshot failed",
+    };
+  }
 }
 
 function sortByTitleAsc(cards: CityCardData[]): CityCardData[] {

@@ -1,6 +1,7 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useRef } from "react";
+import React, { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import CityCard from "@/components/cards/CityCard";
 import {
@@ -11,6 +12,10 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { getExploreCatalogPage } from "@/lib/explore/tour.actions";
+import {
+  parseExploreCountryQuery,
+  stripExploreCountryFromAddress,
+} from "@/lib/explore/country-query";
 import { enrichListingCardsIfFlagged } from "@/lib/city-cards/enrich-listing-cards-if-flagged";
 import { Skeleton } from "@/components/ui/skeleton";
 import { CityCardData } from "@/types/bokun";
@@ -74,6 +79,9 @@ export default function ExploreCatalogClient({
   const [loadingFilter, setLoadingFilter] = useState(false);
   const [sortAscending, setSortAscending] = useState(initialSortAscending);
   const refreshRequestId = useRef(0);
+  const searchParams = useSearchParams();
+  const countryQuery = searchParams.get("country");
+  const appliedCountryQueryRef = useRef<string | null>(null);
 
   const visibleList = useMemo(
     () => accumulatedList.slice(0, visibleCount),
@@ -142,7 +150,10 @@ export default function ExploreCatalogClient({
     hasMoreFilteredToShow || (hasMorePages && accumulatedList.length > 0);
 
   const selectCountry = useCallback(
-    async (countryCodes: string[]) => {
+    async (
+      countryCodes: string[],
+      options?: { fromUrl?: boolean },
+    ) => {
       const reqId = ++refreshRequestId.current;
       // Optimistic UI: update chips / picker selection immediately so Clear all
       // and toggles don't leave stale chips over a loading grid.
@@ -169,10 +180,13 @@ export default function ExploreCatalogClient({
           setVisibleCount(PAGE_SIZE);
           setCurrentPage(1);
           if (result.totalHits != null) setTotalHitsView(result.totalHits);
-          posthog.capture("explore_filter_changed", {
-            country_count: countryCodes.length,
-            result_count: result.totalHits ?? enriched.length,
-          });
+          if (!options?.fromUrl) {
+            stripExploreCountryFromAddress();
+            posthog.capture("explore_filter_changed", {
+              country_count: countryCodes.length,
+              result_count: result.totalHits ?? enriched.length,
+            });
+          }
         } else {
           setSelectedCountryCodes(previousCodes);
         }
@@ -184,6 +198,34 @@ export default function ExploreCatalogClient({
     },
     [sortAscending, cardsWidgetUpdate],
   );
+
+  // Apply `?country=XX` after load and when the param changes (AC-14).
+  useEffect(() => {
+    const parsed = parseExploreCountryQuery(countryQuery);
+    const known =
+      parsed &&
+      completeCountryList.some(
+        (row) => row.countryCode.trim().toUpperCase() === parsed,
+      )
+        ? parsed
+        : null;
+
+    const signature = known ?? `__none__:${countryQuery ?? ""}`;
+    if (appliedCountryQueryRef.current === signature) return;
+    appliedCountryQueryRef.current = signature;
+
+    if (!known) {
+      // Unknown or malformed: leave the filter empty, keep the address.
+      return;
+    }
+
+    const matchedCode =
+      completeCountryList.find(
+        (row) => row.countryCode.trim().toUpperCase() === known,
+      )?.countryCode ?? known;
+
+    void selectCountry([matchedCode], { fromUrl: true });
+  }, [countryQuery, completeCountryList, selectCountry]);
 
   const applySortOrder = useCallback(
     async (asc: boolean) => {

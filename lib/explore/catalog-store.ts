@@ -147,7 +147,10 @@ function toSnapshotCard(card: CityCardData): CityCardData {
  * would otherwise serve (or overwrite) live Bókun product ids.
  */
 export function shouldUseExploreCatalogSnapshot(): boolean {
-  return process.env.VERCEL_ENV === "production";
+  return (
+    process.env.VERCEL_ENV === "production" ||
+    process.env.EXPLORE_CATALOG_READ_ONLY === "true"
+  );
 }
 
 /**
@@ -202,7 +205,7 @@ export async function readExploreCatalogSnapshot(): Promise<
 export async function writeExploreCatalogSnapshot(
   cards: readonly CityCardData[],
 ): Promise<boolean> {
-  if (!shouldUseExploreCatalogSnapshot()) {
+  if (process.env.VERCEL_ENV !== "production") {
     return false;
   }
 

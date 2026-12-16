@@ -24,15 +24,40 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+vi.mock("next/navigation", () => ({
+  useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
+  usePathname: () => "/",
+}));
+
+vi.mock("@/lib/search/search-index-cache", () => ({
+  loadSearchIndexForVisit: vi.fn(async () => ({
+    success: true,
+    data: { cities: [], countries: [], suggestionSlugs: [] },
+  })),
+  resetSearchIndexCacheForTests: vi.fn(),
+}));
+
+vi.mock("@/components/forms/TourRequestForm", () => ({
+  default: () => null,
+}));
+
+vi.mock("@/components/forms/TourRequestModalShell", () => ({
+  default: ({ children }: { children?: React.ReactNode }) => (
+    <>{children}</>
+  ),
+}));
+
+vi.mock("@/components/forms/TourRequestSuccessToast", () => ({
+  default: () => null,
+}));
+
 describe("Navbar", () => {
-  it("uses a safe browse route for the Browse tours CTA", () => {
+  it("uses Explore tours as the desktop search trigger", () => {
     render(<Navbar />);
 
-    const browseLinks = screen.getAllByRole("link", { name: "Browse tours" });
-    expect(browseLinks.length).toBeGreaterThan(0);
-    for (const link of browseLinks) {
-      expect(link).toHaveAttribute("href", "/explore");
-    }
+    expect(
+      screen.getByRole("button", { name: "Explore tours" }),
+    ).toBeInTheDocument();
   });
 
   it("routes About us to the about page", () => {
@@ -45,11 +70,22 @@ describe("Navbar", () => {
     }
   });
 
-  it("hides browse and utility links in the minimal variant", () => {
+  it("shows a phone search control on the full nav", () => {
+    render(<Navbar />);
+
+    expect(
+      screen.getByRole("button", { name: "Search cities and countries" }),
+    ).toBeInTheDocument();
+  });
+
+  it("hides search and utility links in the minimal variant", () => {
     render(<Navbar variant="minimal" />);
 
     expect(
-      screen.queryByRole("link", { name: "Browse tours" }),
+      screen.queryByRole("button", { name: "Explore tours" }),
+    ).not.toBeInTheDocument();
+    expect(
+      screen.queryByRole("button", { name: "Search cities and countries" }),
     ).not.toBeInTheDocument();
     expect(
       screen.queryByRole("button", { name: "Open menu" }),
@@ -61,7 +97,7 @@ describe("Navbar", () => {
       screen.queryByRole("link", { name: "Contact us" }),
     ).not.toBeInTheDocument();
     expect(
-      screen.getByRole("link", { name: "LocalCityWalks" }),
+      screen.getByRole("link", { name: "LocalCityWalks home" }),
     ).toHaveAttribute("href", "/");
   });
 });

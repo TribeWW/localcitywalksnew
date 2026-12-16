@@ -32,6 +32,8 @@ type TourRequestFormProps =
       presentation?: "inline" | "modal";
       showStepHeadings?: boolean;
       elevatedLayer?: boolean;
+      /** Heading id for the modal title (nav search uses `nav-search-tour-title`). */
+      titleId?: string;
     }
   | {
       lockCity?: false;
@@ -41,6 +43,8 @@ type TourRequestFormProps =
       presentation?: "inline" | "modal";
       showStepHeadings?: boolean;
       elevatedLayer?: boolean;
+      /** Heading id for the modal title (nav search uses `nav-search-tour-title`). */
+      titleId?: string;
     };
 
 const STEP_COPY = {
@@ -88,6 +92,7 @@ const TourRequestForm = ({
   presentation = "inline",
   showStepHeadings = true,
   elevatedLayer = false,
+  titleId = "custom-tour-title",
 }: TourRequestFormProps) => {
   const [step, setStep] = useState<1 | 2>(1);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -214,7 +219,7 @@ const TourRequestForm = ({
           {showStepHeadings ? (
             <header className="mb-6 pr-8">
               <h2
-                id="custom-tour-title"
+                id={titleId}
                 className="mb-2 text-2xl font-semibold leading-[1.35] text-nightsky"
               >
                 {stepCopy.title}

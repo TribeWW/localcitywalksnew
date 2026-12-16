@@ -17,6 +17,7 @@ import { getTourSeoMetadata } from "@/lib/tours/seo";
 import { tourPageUrl } from "@/lib/site";
 import { slugifyForUrl } from "@/lib/utils";
 import type { TourSeoMetadata } from "@/types/tour-seo";
+import { resolveTourProductId } from "./resolve-tour-product-id";
 
 /** Optional URL context for canonical, Open Graph, and Twitter metadata. */
 export type TourPageMetadataContext = {
@@ -179,8 +180,10 @@ export async function resolveTourPageMetadata(
   routeCity: string,
   tourSlug: string,
 ): Promise<Metadata> {
-  const tourId = extractTourIdFromSlug(tourSlug);
-  if (!tourId) return {};
+  const requestedId = extractTourIdFromSlug(tourSlug);
+  if (!requestedId) return {};
+
+  const tourId = resolveTourProductId(requestedId);
 
   const [sanitySeo, tourDetail] = await Promise.all([
     getTourSeoMetadata(tourId),
