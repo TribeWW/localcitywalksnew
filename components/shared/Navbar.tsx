@@ -60,7 +60,7 @@ const NAV_ICON_BUTTON = cn(
   FOCUS_RING,
 );
 
-type NavItem = { label: string; href: string; icon?: LucideIcon };
+type NavItem = { label: string; href: string; icon: LucideIcon };
 
 const EXPLORE: NavItem = {
   label: "Explore tours",
@@ -78,6 +78,7 @@ const CONTACT: NavItem = {
   icon: MailIcon,
 };
 const MENU_ITEMS: NavItem[] = [EXPLORE, ABOUT, CONTACT];
+const DESKTOP_ICON_ITEMS: NavItem[] = [ABOUT, CONTACT];
 
 /** True once the page has scrolled past the threshold. Only listens when needed. */
 function useScrolled(enabled: boolean) {
@@ -155,7 +156,7 @@ export default function Navbar({
             />
             <TooltipProvider delayDuration={200}>
               <div className="hidden items-center gap-2 lg:flex">
-                {[ABOUT, CONTACT].map(({ label, href, icon: Icon }) => (
+                {DESKTOP_ICON_ITEMS.map(({ label, href, icon: Icon }) => (
                   <Tooltip key={href}>
                     <TooltipTrigger asChild>
                       <Link
@@ -266,9 +267,7 @@ function MobileMenu({
                       FOCUS_RING,
                     )}
                   >
-                    {Icon ? (
-                      <Icon className="size-6" aria-hidden="true" />
-                    ) : null}
+                    <Icon className="size-6" aria-hidden="true" />
                     {label}
                   </Link>
                 </SheetClose>
