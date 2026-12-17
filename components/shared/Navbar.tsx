@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import React, { useEffect, useState } from "react";
 import {
   CompassIcon,
@@ -100,11 +101,14 @@ export default function Navbar({
   sticky = false,
   onMenuOpenChange,
 }: NavbarProps) {
+  const pathname = usePathname();
   const isHero = variant === "hero";
   const isMinimal = variant === "minimal";
   const scrolled = useScrolled(isHero || sticky);
   const blended = isHero && !scrolled;
   const [menuOpen, setMenuOpen] = useState(false);
+  /** Explore owns search in the discovery bar under lg; avoid a duplicate nav icon. */
+  const showPhoneSearch = pathname !== "/explore";
 
   const setMenuOpenSafe = (next: boolean) => {
     setMenuOpen(next);
@@ -149,7 +153,7 @@ export default function Navbar({
         {!isMinimal && (
           <div className="flex shrink-0 items-center gap-2">
             <ExploreToursLink className="hidden lg:inline-flex" />
-            <NavSearchPhoneButton />
+            {showPhoneSearch ? <NavSearchPhoneButton /> : null}
             <span
               aria-hidden="true"
               className="hidden h-6 w-px bg-border lg:block"
