@@ -5,6 +5,7 @@ import ExploreCoverageClaim from "@/components/explore/ExploreCoverageClaim";
 import { ExploreJsonLdSection } from "@/components/seo/ExploreJsonLdSection";
 import { buildExplorePageMetadata } from "@/lib/explore/page-metadata";
 import { SectionHeading } from "@/components/shared/SectionHeading";
+import { WaveEmoji } from "@/components/shared/WaveEmoji";
 
 export const metadata = buildExplorePageMetadata();
 
@@ -27,7 +28,11 @@ export default function ExplorePage() {
             as="h1"
             size="large"
             leadGap="compact"
-            title={<>👋 Hello Walks</>}
+            title={
+              <>
+                <WaveEmoji /> Hello Walks
+              </>
+            }
             lead="Local-led private walking tours that blend iconic landmarks, hidden local corners and personal stories, bringing the city to life."
           />
 

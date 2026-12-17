@@ -120,9 +120,15 @@ describe("ExploreCountryPicker", () => {
 
     await user.click(screen.getByRole("button", { name: /^All countries/ }));
 
-    expect(
-      await screen.findByRole("button", { name: "Show 12 tours" }),
-    ).toBeInTheDocument();
+    const showTours = await screen.findByRole("button", {
+      name: "Show 12 tours",
+    });
     expect(HTMLDialogElement.prototype.showModal).toHaveBeenCalled();
+
+    await user.click(showTours);
+    expect(HTMLDialogElement.prototype.close).toHaveBeenCalled();
+    expect(
+      screen.queryByRole("button", { name: "Show 12 tours" }),
+    ).not.toBeInTheDocument();
   });
 });

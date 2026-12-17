@@ -144,6 +144,12 @@ export default function ExploreCountryPicker({
     };
   }, [open, mobile]);
 
+  /** Close the native dialog while it is still mounted, then drop React open state. */
+  const dismissMobileDialog = () => {
+    dialogRef.current?.close();
+    setOpen(false);
+  };
+
   const options =
     open &&
     [...countries]
@@ -239,7 +245,7 @@ export default function ExploreCountryPicker({
             ref={dialogRef}
             id={menuId}
             aria-label="All countries"
-            onCancel={() => setOpen(false)}
+            onCancel={dismissMobileDialog}
             className="fixed inset-0 m-0 h-dvh max-h-none w-full max-w-none bg-white p-0 text-brand-dark open:flex open:flex-col"
           >
             <div className="flex shrink-0 items-center justify-between border-b border-border p-4">
@@ -247,7 +253,7 @@ export default function ExploreCountryPicker({
               <button
                 type="button"
                 aria-label="Close country filter"
-                onClick={() => setOpen(false)}
+                onClick={dismissMobileDialog}
                 className="size-10 text-2xl"
               >
                 ×
@@ -264,7 +270,7 @@ export default function ExploreCountryPicker({
               <button
                 type="button"
                 disabled={disabled}
-                onClick={() => setOpen(false)}
+                onClick={dismissMobileDialog}
                 className="h-12 w-full rounded-lg border-[1.5px] border-brand-dark font-medium disabled:opacity-50"
               >
                 {disabled

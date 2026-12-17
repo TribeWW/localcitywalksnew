@@ -6,7 +6,7 @@ import TourRequestModalShell from "@/components/forms/TourRequestModalShell";
 import TourRequestSuccessToast from "@/components/forms/TourRequestSuccessToast";
 
 const FOOTER_LINK_CLASS =
-  "cursor-pointer border-0 bg-transparent p-0 text-left no-underline transition-colors duration-150 hover:underline hover:underline-offset-link hover:text-brand-dark text-sm text-brand-dark";
+  "cursor-pointer border-0 bg-transparent p-0 text-left no-underline transition-colors duration-150 hover:underline hover:underline-offset-link hover:text-brand-dark text-base text-brand-dark";
 
 /**
  * Footer "Custom requests" control: opens the shared tour request modal.

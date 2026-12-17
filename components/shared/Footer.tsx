@@ -18,7 +18,7 @@ function ColumnHeading({ children }: { children: string }) {
 }
 
 const FOOTER_NAV_LINK_CLASS =
-  "no-underline transition-colors duration-150 hover:underline hover:underline-offset-link hover:text-brand-dark text-sm text-brand-dark";
+  "no-underline transition-colors duration-150 hover:underline hover:underline-offset-link hover:text-brand-dark text-base text-brand-dark";
 
 const companyLinks = [
   { label: "About", href: "/about" },
