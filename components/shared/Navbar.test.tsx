@@ -1,5 +1,5 @@
 import { render, screen } from "@testing-library/react";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 import Navbar from "./Navbar";
 import { NavSearchProvider } from "@/components/shared/nav-search/NavSearch";
 
@@ -25,9 +25,11 @@ vi.mock("next/link", () => ({
   ),
 }));
 
+let mockedPathname = "/";
+
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn() }),
-  usePathname: () => "/",
+  usePathname: () => mockedPathname,
 }));
 
 vi.mock("@/lib/search/search-index-cache", () => ({
@@ -57,6 +59,10 @@ function renderNavbar(ui: React.ReactElement) {
 }
 
 describe("Navbar", () => {
+  beforeEach(() => {
+    mockedPathname = "/";
+  });
+
   it("routes Explore tours to the explore page", () => {
     renderNavbar(<Navbar />);
 
@@ -81,6 +87,15 @@ describe("Navbar", () => {
     expect(
       screen.getByRole("button", { name: "Search cities and countries" }),
     ).toBeInTheDocument();
+  });
+
+  it("hides the nav phone search on Explore so the discovery bar owns it", () => {
+    mockedPathname = "/explore";
+    renderNavbar(<Navbar />);
+
+    expect(
+      screen.queryByRole("button", { name: "Search cities and countries" }),
+    ).not.toBeInTheDocument();
   });
 
   it("hides search and utility links in the minimal variant", () => {

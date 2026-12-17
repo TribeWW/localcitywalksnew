@@ -16,7 +16,7 @@ export default function ExploreCatalogSkeleton() {
         data-testid="explore-catalog-skeleton-filters"
         aria-hidden
       >
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-6 py-2 lg:flex-nowrap lg:gap-4 lg:px-0">
+        <div className="mx-auto flex w-full max-w-[1140px] items-center gap-2 px-4 py-2 md:gap-0 md:px-8 md:py-0 xl:px-0">
           <Skeleton
             data-testid="explore-catalog-skeleton-picker"
             className="h-10 w-full rounded-sm lg:w-[200px] lg:flex-none"
@@ -37,7 +37,7 @@ export default function ExploreCatalogSkeleton() {
       </div>
 
       <section className="py-6" aria-hidden>
-        <div className="mx-auto max-w-6xl px-6 md:px-8 lg:px-0 ">
+        <div className="mx-auto w-full max-w-[1140px] px-4 md:px-8 xl:px-0">
           <div
             data-testid="explore-catalog-skeleton-meta"
             className="flex flex-wrap items-center gap-x-4 gap-y-3 pb-6"

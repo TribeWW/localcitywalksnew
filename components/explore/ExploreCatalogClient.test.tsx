@@ -26,6 +26,20 @@ beforeEach(() => {
   mockedEnrichListingCardsIfFlagged.mockImplementation(
     async (cards: typeof initialData) => cards,
   );
+
+  // Desktop layout for the country picker (dropdown, not the mobile dialog).
+  Object.defineProperty(window, "matchMedia", {
+    writable: true,
+    configurable: true,
+    value: vi.fn().mockImplementation((query: string) => ({
+      matches: query === "(min-width: 768px)",
+      media: query,
+      onchange: null,
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    })),
+  });
 });
 
 vi.mock("@/lib/explore/tour.actions", () => ({
@@ -51,6 +65,11 @@ vi.mock("@/components/cards/CityCard", () => ({
 vi.mock("@/components/shared/nav-search/NavSearch", () => ({
   NavSearchExploreFilterField: () => (
     <div data-testid="explore-filter-search" />
+  ),
+  NavSearchExplorePhoneButton: () => (
+    <button type="button" data-testid="explore-filter-search-phone">
+      Search
+    </button>
   ),
 }));
 
@@ -89,7 +108,9 @@ describe("ExploreCatalogClient country filters", () => {
 
     const filterBar = screen.getByTestId("explore-filter-bar");
     expect(filterBar).toHaveAttribute("data-featured-count", "0");
-    expect(screen.getByRole("button", { name: "Select country" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^All countries/ })).toBeInTheDocument();
+    expect(screen.getByTestId("explore-filter-search-phone")).toBeInTheDocument();
+    expect(screen.getByTestId("explore-filter-search")).toBeInTheDocument();
 
     rerender(
       <ExploreCatalogClient
@@ -126,7 +147,7 @@ describe("ExploreCatalogClient country filters", () => {
     expect(
       screen.queryByRole("group", { name: "Filter by country" }),
     ).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Select country" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /^All countries/ })).toBeInTheDocument();
 
     expect(screen.getByTestId("explore-tours-found")).toHaveTextContent(
       /2\s*tours\s*found/,
@@ -245,12 +266,12 @@ describe("ExploreCatalogClient country filters", () => {
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     await user.click(
       screen.getByRole("checkbox", { name: "Country option Greece" }),
     );
-    await user.click(screen.getByRole("button", { name: "Select country" }));
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     await user.click(
       screen.getByRole("checkbox", { name: "Country option Portugal" }),
     );
@@ -292,7 +313,7 @@ describe("ExploreCatalogClient country filters", () => {
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     expect(
       screen.getByRole("checkbox", { name: "Country option Spain" }),
     ).toBeInTheDocument();
@@ -337,7 +358,7 @@ describe("ExploreCatalogClient country filters", () => {
       screen.queryByRole("button", { name: "Greece remove" }),
     ).not.toBeInTheDocument();
 
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     await user.click(
       screen.getByRole("checkbox", { name: "Country option Greece" }),
     );
@@ -386,12 +407,12 @@ describe("ExploreCatalogClient country filters", () => {
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     await user.click(
       screen.getByRole("checkbox", { name: "Country option Greece" }),
     );
-    await user.click(screen.getByRole("button", { name: "Select country" }));
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     await user.click(
       screen.getByRole("checkbox", { name: "Country option Portugal" }),
     );
@@ -433,7 +454,7 @@ describe("ExploreCatalogClient country filters", () => {
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     expect(
       screen.getByRole("checkbox", { name: "Country option Greece" }),
     ).toBeInTheDocument();
@@ -455,7 +476,7 @@ describe("ExploreCatalogClient country filters", () => {
     );
 
     const user = userEvent.setup();
-    await user.click(screen.getByRole("button", { name: "Select country" }));
+    await user.click(screen.getByRole("button", { name: /^All countries/ }));
     expect(
       screen.getByRole("checkbox", { name: "Country option Greece" }),
     ).toBeInTheDocument();
@@ -498,7 +519,7 @@ describe("ExploreCatalogClient country filters", () => {
       />,
     );
 
-    await userEvent.click(screen.getByRole("button", { name: "Select country" }));
+    await userEvent.click(screen.getByRole("button", { name: /^All countries/ }));
     await userEvent.click(
       screen.getByRole("checkbox", { name: "Country option Portugal" }),
     );
@@ -550,7 +571,7 @@ describe("ExploreCatalogClient country filters", () => {
     const user = userEvent.setup();
     await user.click(screen.getByRole("button", { name: "Load more tours" }));
     expect(
-      screen.getByRole("button", { name: "Select country" }),
+      screen.getByRole("button", { name: /^All countries/ }),
     ).toBeDisabled();
 
     // URL country apply can run while load-more is in flight (picker is disabled).
@@ -586,7 +607,7 @@ describe("ExploreCatalogClient country filters", () => {
         "Stale Page Walk",
       );
       expect(
-        screen.getByRole("button", { name: "Select country" }),
+        screen.getByRole("button", { name: /^All countries/ }),
       ).not.toBeDisabled();
     });
   });

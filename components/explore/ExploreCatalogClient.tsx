@@ -1,6 +1,12 @@
 "use client";
 
-import React, { useState, useCallback, useMemo, useRef, useEffect } from "react";
+import React, {
+  useState,
+  useCallback,
+  useMemo,
+  useRef,
+  useEffect,
+} from "react";
 import { useSearchParams } from "next/navigation";
 import posthog from "posthog-js";
 import CityCard from "@/components/cards/CityCard";
@@ -23,7 +29,10 @@ import { X } from "lucide-react";
 import ExploreCountryPicker, {
   type ExploreCountryOption,
 } from "@/components/explore/ExploreCountryPicker";
-import { NavSearchExploreFilterField } from "@/components/shared/nav-search/NavSearch";
+import {
+  NavSearchExploreFilterField,
+  NavSearchExplorePhoneButton,
+} from "@/components/shared/nav-search/NavSearch";
 
 const PAGE_SIZE = 20;
 
@@ -153,10 +162,7 @@ export default function ExploreCatalogClient({
     hasMoreFilteredToShow || (hasMorePages && accumulatedList.length > 0);
 
   const selectCountry = useCallback(
-    async (
-      countryCodes: string[],
-      options?: { fromUrl?: boolean },
-    ) => {
+    async (countryCodes: string[], options?: { fromUrl?: boolean }) => {
       const reqId = ++refreshRequestId.current;
       // Optimistic UI: update chips / picker selection immediately so Clear all
       // and toggles don't leave stale chips over a loading grid.
@@ -294,21 +300,37 @@ export default function ExploreCatalogClient({
    */
   const sortControl = (className: string) => (
     <label className={className}>
-      <span className="shrink-0 text-sm text-muted-foreground">Sort:</span>
+      <span className="shrink-0 text-sm text-muted-foreground group-hover:text-brand-dark">
+        Sort:
+      </span>
       <Select
         value={sortAscending ? "asc" : "desc"}
         onValueChange={(v) => void applySortOrder(v === "asc")}
         disabled={controlsDisabled}
       >
         <SelectTrigger
-          className="px-0 text-muted-foreground border-0 shadow-none"
+          className="gap-2 border-0 bg-transparent p-0 text-sm font-normal text-muted-foreground shadow-none cursor-pointer transition-colors duration-150 hover:text-brand-dark data-[size=default]:h-auto [&_svg]:opacity-100 [&_svg]:transition-transform [&_svg]:duration-150 data-[state=open]:[&_svg]:rotate-180"
           disabled={controlsDisabled}
         >
           <SelectValue />
         </SelectTrigger>
-        <SelectContent>
-          <SelectItem value="asc">Title A–Z</SelectItem>
-          <SelectItem value="desc">Title Z–A</SelectItem>
+        <SelectContent
+          align="end"
+          sideOffset={4}
+          className="min-w-40 rounded-lg border border-border bg-white shadow-lg"
+        >
+          <SelectItem
+            value="asc"
+            className="cursor-pointer rounded-none py-2 pl-4 pr-8 text-sm text-brand-dark focus:bg-section-bg data-[state=checked]:bg-section-bg data-[state=checked]:font-semibold"
+          >
+            Title A–Z
+          </SelectItem>
+          <SelectItem
+            value="desc"
+            className="cursor-pointer rounded-none py-2 pl-4 pr-8 text-sm text-brand-dark focus:bg-section-bg data-[state=checked]:bg-section-bg data-[state=checked]:font-semibold"
+          >
+            Title Z–A
+          </SelectItem>
         </SelectContent>
       </Select>
     </label>
@@ -321,12 +343,13 @@ export default function ExploreCatalogClient({
         data-testid="explore-filter-bar"
         data-featured-count={featuredCountries.length}
       >
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-3 px-6 lg:flex-nowrap lg:gap-4 lg:px-0">
+        <div className="mx-auto flex w-full max-w-[1140px] items-center gap-2 px-4 py-2 md:gap-0 md:px-8 md:py-0 xl:px-0">
           <ExploreCountryPicker
             countries={completeCountryList}
             selectedCountryCodes={selectedCountryCodes}
+            resultCount={totalHitsView}
             disabled={controlsDisabled}
-            className="relative min-w-0 flex-1 lg:flex-none"
+            className="relative min-w-0 flex-1 md:flex-none"
             menuId="explore-country-menu"
             onToggleCountry={(code) => void toggleCountry(code)}
             onClear={() => void selectCountry([])}
@@ -336,12 +359,12 @@ export default function ExploreCatalogClient({
             <>
               <div
                 aria-hidden
-                className="hidden h-6 w-px shrink-0 bg-border lg:block"
+                className="hidden h-6 w-px shrink-0 bg-border md:mx-2 md:block"
               />
               <div
                 role="group"
                 aria-label="Filter by country"
-                className="hidden min-w-0 items-center gap-1 lg:flex"
+                className="hidden min-w-0 flex-1 items-center overflow-x-auto p-2 -my-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden md:flex"
               >
                 {featuredCountries.map(({ countryCode, country }) => (
                   <button
@@ -349,7 +372,7 @@ export default function ExploreCatalogClient({
                     type="button"
                     onClick={() => void selectCountry([countryCode])}
                     disabled={controlsDisabled}
-                    className="px-3 py-2 text-sm font-normal text-muted-foreground transition-colors duration-150 hover:text-[#0F172A] disabled:opacity-50"
+                    className="shrink-0 whitespace-nowrap p-4 text-sm font-normal text-muted-foreground transition-colors duration-150 hover:text-brand-dark disabled:opacity-50"
                   >
                     {country}
                   </button>
@@ -358,21 +381,22 @@ export default function ExploreCatalogClient({
             </>
           ) : null}
 
-          <NavSearchExploreFilterField className="ml-auto shrink-0" />
+          <NavSearchExplorePhoneButton />
+          <NavSearchExploreFilterField className="ml-auto shrink-0 md:pl-2 lg:ml-4 lg:w-[240px] xl:w-[320px]" />
         </div>
       </div>
 
       <section id="explore-catalog" className="py-6">
-        <div className="mx-auto max-w-6xl px-6 md:px-8 lg:px-0 ">
+        <div className="mx-auto w-full max-w-[1140px] px-4 md:px-8 xl:px-0 ">
           <div
             data-testid="explore-catalog-meta"
-            className={`flex flex-wrap items-center gap-x-4 gap-y-3 pb-6 ${
+            className={`flex flex-wrap items-center gap-x-4 gap-y-6 pb-6 ${
               showMetaRow ? "" : "hidden lg:flex"
             }`}
           >
             {showResultsMeta ? (
               <div
-                className="order-2 text-sm text-muted-foreground lg:order-1"
+                className="order-2 text-sm text-muted-foreground"
                 data-testid="explore-tours-found"
               >
                 <span>
@@ -383,7 +407,7 @@ export default function ExploreCatalogClient({
 
             {selectedCountryCodes.length > 0 ? (
               <div
-                className="order-1 flex flex-wrap items-center gap-2 lg:order-2"
+                className="order-1 flex w-full flex-wrap items-center gap-2"
                 data-testid="explore-country-chips"
               >
                 {selectedCountryCodes.map((countryCode) => {
@@ -396,12 +420,12 @@ export default function ExploreCatalogClient({
                       key={`chip-${countryCode}`}
                       type="button"
                       onClick={() => void toggleCountry(countryCode)}
-                      className="inline-flex items-center gap-1 rounded-md border border-border bg-[#F8FAFC] px-3 py-1.5 text-sm font-medium text-[#334155]"
+                      className="group inline-flex h-8 shrink-0 cursor-pointer items-center gap-2 whitespace-nowrap rounded-lg border-[1.5px] border-border bg-white pl-3 pr-2 text-sm font-medium text-brand-dark transition-colors duration-150 hover:border-brand-dark"
                       aria-label={`${label} remove`}
                     >
                       {label}
                       <X
-                        className="h-3.5 w-3.5 text-muted-foreground"
+                        className="size-4 shrink-0 text-muted-foreground transition-colors duration-150 group-hover:text-brand-dark"
                         aria-hidden
                       />
                     </button>
@@ -410,7 +434,7 @@ export default function ExploreCatalogClient({
                 <button
                   type="button"
                   onClick={() => void selectCountry([])}
-                  className="text-sm text-muted-foreground underline underline-offset-2 hover:text-[#0F172A]"
+                  className="ml-2 cursor-pointer text-sm text-muted-foreground underline underline-offset-2 transition-colors duration-150 hover:text-brand-dark"
                   aria-label="Clear all countries"
                 >
                   Clear all
@@ -418,8 +442,8 @@ export default function ExploreCatalogClient({
               </div>
             ) : null}
 
-            <div className="order-3 ml-auto hidden min-w-0 shrink-0 lg:block">
-              {sortControl("flex items-center gap-2 py-0")}
+            <div className="order-3 ml-auto min-w-0 shrink-0">
+              {sortControl("group flex items-center gap-1")}
             </div>
           </div>
 

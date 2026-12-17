@@ -213,7 +213,7 @@ export function NavSearchExploreFilterField({
   return (
     <div
       ref={desktopAnchorRef}
-      className={cn("relative hidden w-full max-w-[280px] lg:block", className)}
+      className={cn("relative hidden w-full lg:block", className)}
     >
       <label className="sr-only" htmlFor="explore-filter-search-input">
         Search cities and countries
@@ -255,9 +255,7 @@ export function NavSearchExploreFilterField({
             if (
               suppressHomeOpenUntilGesture &&
               (event.key === "ArrowDown" ||
-                (event.key.length === 1 &&
-                  !event.metaKey &&
-                  !event.ctrlKey))
+                (event.key.length === 1 && !event.metaKey && !event.ctrlKey))
             ) {
               setSuppressHomeOpenUntilGesture(false);
             }
@@ -281,26 +279,60 @@ export function NavSearchExploreFilterField({
   );
 }
 
-export function NavSearchPhoneButton() {
+function useNavSearchPhoneTrigger() {
   const { open, triggerKind, phoneBtnRef, openPanel, closePanel } =
     useNavSearch();
+  const phoneOpen = open && triggerKind === "phoneIcon";
+
+  return {
+    phoneBtnRef,
+    phoneOpen,
+    onClick: () => {
+      if (phoneOpen) {
+        closePanel({ restoreFocus: false });
+      } else {
+        void openPanel("phoneIcon");
+      }
+    },
+  };
+}
+
+export function NavSearchPhoneButton() {
+  const { phoneBtnRef, phoneOpen, onClick } = useNavSearchPhoneTrigger();
 
   return (
     <button
       ref={phoneBtnRef}
       type="button"
       aria-label="Search cities and countries"
-      aria-expanded={open && triggerKind === "phoneIcon"}
+      aria-expanded={phoneOpen}
       className={cn(NAV_ICON_BUTTON, "lg:hidden")}
-      onClick={() => {
-        if (open && triggerKind === "phoneIcon") {
-          closePanel({ restoreFocus: false });
-        } else {
-          void openPanel("phoneIcon");
-        }
-      }}
+      onClick={onClick}
     >
       <SearchIcon className="size-6" aria-hidden />
+    </button>
+  );
+}
+
+/**
+ * Explore discovery-bar search trigger (under 1024px).
+ * Same phone overlay as {@link NavSearchPhoneButton}; owns `phoneBtnRef` for
+ * focus restore. Pair with hiding the nav phone button on `/explore`.
+ */
+export function NavSearchExplorePhoneButton() {
+  const { phoneBtnRef, phoneOpen, onClick } = useNavSearchPhoneTrigger();
+
+  return (
+    <button
+      ref={phoneBtnRef}
+      type="button"
+      aria-label="Search cities and countries"
+      aria-expanded={phoneOpen}
+      className="flex h-12 w-full flex-1 items-center justify-center gap-2 rounded-lg border-[1.5px] border-border bg-white text-sm font-normal text-brand-dark transition-colors duration-150 hover:border-brand-dark md:ml-auto md:w-12 md:flex-none md:rounded-full md:border-0 md:bg-transparent md:hover:bg-section-bg lg:hidden"
+      onClick={onClick}
+    >
+      <SearchIcon className="size-4 md:size-6" aria-hidden />
+      <span className="md:hidden">Search</span>
     </button>
   );
 }

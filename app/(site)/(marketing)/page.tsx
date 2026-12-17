@@ -24,7 +24,7 @@ export default async function Home() {
       <main className="relative items-left justify-center bg-gradient-to-r from-tangerine to-grapefruit">
         {/* Flex container for content and form */}
 
-        <div className="w-full max-w-6xl mx-auto flex flex-col justify-between py-20 pt-0">
+        <div className="w-full max-w-[1140px] mx-auto flex flex-col justify-between py-20 pt-0">
           {/* Content container on the left */}
           {/* <div className="flex items-center pt-8 px-4 md:px-8 xl:px-0">
             <Image

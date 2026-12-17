@@ -18,7 +18,7 @@ function ColumnHeading({ children }: { children: string }) {
 }
 
 const FOOTER_NAV_LINK_CLASS =
-  "no-underline transition-colors duration-150 hover:underline hover:underline-offset-link hover:text-brand-dark text-sm text-brand-dark";
+  "no-underline transition-colors duration-150 hover:underline hover:underline-offset-link hover:text-brand-dark text-base text-brand-dark";
 
 const companyLinks = [
   { label: "About", href: "/about" },
@@ -130,7 +130,7 @@ const Footer = ({ variant = "full" }: FooterProps) => {
 
   return (
     <footer className="relative bg-white font-sans overflow-x-clip">
-      <div className="relative z-10 mx-auto max-w-6xl px-4 py-6 pt-16 md:px-0 max-w-page lg:pt-12 pb-6">
+      <div className="relative z-10 mx-auto max-w-6xl px-4 md:px-8 xl:px-0 py-6 pt-16 lg:pt-12 pb-6">
         {/* Grey rounded card */}
         <Card className=" bg-section-bg relative overflow-hidden border-none p-0!">
           <div className="relative z-10 px-6 pt-6 md:px-8 md:pt-8 pb-36 lg:pb-8">
