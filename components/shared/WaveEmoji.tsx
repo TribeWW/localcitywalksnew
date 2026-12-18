@@ -6,7 +6,15 @@ import { useGSAP } from "@gsap/react";
 
 gsap.registerPlugin(useGSAP);
 
-export function WaveEmoji() {
+interface WaveEmojiProps {
+  context?: "entry" | "greeting";
+  className?: string;
+}
+
+export function WaveEmoji({
+  context = "entry",
+  className = "",
+}: WaveEmojiProps) {
   const handRef = useRef<HTMLSpanElement>(null);
 
   useGSAP(() => {
@@ -29,7 +37,7 @@ export function WaveEmoji() {
           duration: 0.18,
           ease: "sine.inOut",
         },
-        delay: 0.25,
+        delay: context === "greeting" ? 0.32 : 0.25,
         ease: "none",
       });
     });
@@ -38,7 +46,11 @@ export function WaveEmoji() {
   });
 
   return (
-    <span ref={handRef} aria-hidden="true" className="inline-block">
+    <span
+      ref={handRef}
+      aria-hidden="true"
+      className={`inline-block ${className}`}
+    >
       👋
     </span>
   );

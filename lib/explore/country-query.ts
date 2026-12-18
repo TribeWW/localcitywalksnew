@@ -18,6 +18,16 @@ export function parseExploreCountryQuery(
 }
 
 /**
+ * Explore address for one country. Same target a country row in nav search opens.
+ * A code that is not ISO2 falls back to the unfiltered explore page.
+ */
+export function exploreCountryHref(countryCode: string): string {
+  const code = parseExploreCountryQuery(countryCode);
+  if (!code) return "/explore";
+  return `/explore?country=${code}`;
+}
+
+/**
  * Removes only the `country` search param from the current address without a reload.
  * Preserves other params and the hash.
  */

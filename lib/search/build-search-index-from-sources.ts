@@ -3,6 +3,7 @@
  * No Sanity / catalogue / env imports — safe for unit tests.
  */
 
+import { exploreCountryHref } from "@/lib/explore/country-query";
 import { parseLocalTourPagePath } from "@/lib/search/tour-page-path";
 import type {
   SearchCityRow,
@@ -267,7 +268,7 @@ export function buildSearchIndexFromSources(input: {
       name,
       countryCode: code,
       cityCount: count,
-      href: `/explore?country=${code}`,
+      href: exploreCountryHref(code),
     });
   }
   countries.sort((a, b) =>

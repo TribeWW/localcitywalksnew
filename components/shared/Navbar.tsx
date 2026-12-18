@@ -30,6 +30,7 @@ import {
   NavSearchHomeField,
   NavSearchPhoneButton,
 } from "@/components/shared/nav-search/NavSearch";
+import { useNavSearch } from "@/components/shared/nav-search/NavSearchContext";
 import { cn } from "@/lib/utils";
 
 const LOGO_SRC = "/logo-long-dark.svg";
@@ -96,6 +97,19 @@ function useScrolled(enabled: boolean) {
   return enabled && scrolled;
 }
 
+/** Keeps the 400px home slot. The field itself mounts once the hero search scrolls away. */
+function HeroNavSearchSlot() {
+  const { heroSearchInView } = useNavSearch();
+
+  return (
+    <div className="relative hidden w-full max-w-[400px] flex-1 lg:block">
+      {heroSearchInView ? null : (
+        <NavSearchHomeField className="relative w-full" />
+      )}
+    </div>
+  );
+}
+
 export default function Navbar({
   variant = "default",
   sticky = false,
@@ -148,7 +162,7 @@ export default function Navbar({
           />
         </Link>
 
-        {!isMinimal && isHero ? <NavSearchHomeField /> : null}
+        {!isMinimal && isHero ? <HeroNavSearchSlot /> : null}
 
         {!isMinimal && (
           <div className="flex shrink-0 items-center gap-2">
