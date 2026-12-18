@@ -34,6 +34,7 @@ import {
   SELECT_CONTROL_CLASS,
 } from "@/components/checkout/checkout-field-styles";
 import { cn } from "@/lib/utils";
+import { SectionHeading } from "../shared/SectionHeading";
 
 const OPTIONS = ["General Inquiry", "Booking Questions", "Collaborations"];
 
@@ -134,10 +135,12 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
   return (
     <div className={cn(formShellClassName, className)}>
       {showHeading && (
-        <ContactSectionHeading
-          title="Send us a message"
-          lead="Fill in the form and we'll get back to you as soon as we can."
-        />
+        <div className="mb-6">
+          <SectionHeading
+            title="Send us a message"
+            lead="Fill in the form and we'll get back to you as soon as we can."
+          />
+        </div>
       )}
 
       <Form {...form}>

@@ -14,8 +14,6 @@ export default function ContactPage() {
             Get in touch
           </h1>
           <p className="m-0 text-lg text-muted-foreground">
-            We usually reply within one business day. For booking-specific
-            questions, please include your booking reference if you have one.
             Have a question about our walking tours, need help with an existing
             booking or simply want to say hello? We&apos;d love to hear from
             you.
