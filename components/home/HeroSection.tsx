@@ -19,7 +19,7 @@ const HeroSection = () => {
       <div className="mx-auto flex max-w-page flex-col items-center gap-6 px-4 pt-12 pb-0 text-center md:px-8 lg:pt-16 lg:pb-8">
         <GuideGreetings
           paused={searchFocused}
-          bubbleWidthClass="sm:w-[376px]"
+          bubbleWidthClass="sm:w-64 sm:whitespace-nowrap"
         />
 
         <h1 className="m-0 max-w-[720px] text-3xl font-semibold leading-tight text-brand-dark lg:text-5xl">
