@@ -1,28 +1,26 @@
 import Image from "next/image";
+import { Card } from "@/components/ui/card";
+import { SectionHeading } from "@/components/shared/SectionHeading";
 
 /**
  * Promo card encouraging custom tour inquiries on the contact page.
  */
 export function CustomTourPromoCard() {
   return (
-    <div className="rounded-2xl border-[1.5px] border-border  p-6 md:p-8">
-      <div className="mb-6 flex justify-center">
+    <Card>
+      <div className="flex justify-start">
         <Image
-          src="/operator.svg"
-          alt="LocalCityWalks guide giving a thumbs up"
-          width={160}
-          height={162}
-          className="h-auto w-40"
+          src="/illustrations/elena-contact.svg"
+          alt="Elena from LocalCityWalks giving a thumbs up"
+          width={843}
+          height={940}
+          className="h-auto w-32"
         />
       </div>
-      <h2 className="mb-3 text-xl font-semibold leading-snug text-nightsky">
-        Looking for a customized experience?
-      </h2>
-      <p className="m-0 text-base leading-relaxed text-muted-foreground">
-        We organise tailor-made walking experiences for private groups,
-        families, and corporate events. Just contact us here and we&apos;ll take
-        it from there.
-      </p>
-    </div>
+      <SectionHeading
+        title="Looking for a customised experience?"
+        lead="We organise tailor-made walking experiences for private groups, families, and corporate events. Just contact us here and we'll take it from there."
+      />
+    </Card>
   );
 }

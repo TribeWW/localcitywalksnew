@@ -31,14 +31,17 @@ import { ContactSectionHeading } from "@/components/contact/ContactSectionHeadin
 import {
   CHECKOUT_CHECKBOX_CLASS,
   CHECKOUT_FIELD_CLASS,
+  SELECT_CONTROL_CLASS,
 } from "@/components/checkout/checkout-field-styles";
 import { cn } from "@/lib/utils";
+import { SectionHeading } from "../shared/SectionHeading";
 
 const OPTIONS = ["General Inquiry", "Booking Questions", "Collaborations"];
 
 const FIELD_ITEM_IDS = {
   fullName: "contact-full-name",
   email: "contact-email",
+  phoneNumber: "contact-phone",
   subject: "contact-subject",
   description: "contact-description",
   consent: "contact-consent",
@@ -47,6 +50,7 @@ const FIELD_ITEM_IDS = {
 const PLACEHOLDERS = {
   fullName: "Alex Walker",
   email: "alex.walker@example.com",
+  phoneNumber: "+1 234 567 8900",
   description: "How can we help?",
 } as const;
 
@@ -57,16 +61,6 @@ const formLabelClassName = "text-sm data-[error=true]:text-nightsky";
 
 const consentLabelClassName =
   "text-sm font-normal leading-relaxed text-nightsky data-[error=true]:text-nightsky";
-
-const selectTriggerClassName = cn(
-  CHECKOUT_FIELD_CLASS,
-  "w-full justify-between data-[state=open]:border-2 data-[state=open]:border-foreground",
-);
-
-const textareaClassName = cn(
-  CHECKOUT_FIELD_CLASS,
-  "min-h-[150px] resize-none",
-);
 
 export interface ContactFormProps {
   /** When true, shows "Send us a message" heading above the fields. */
@@ -90,13 +84,12 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
     defaultValues: {
       fullName: "",
       email: "",
+      phoneNumber: "",
       subject: "",
       description: "",
       consent: false,
     },
   });
-
-  const hasConsent = form.watch("consent");
 
   async function onSubmit(values: z.infer<typeof ContactSchema>) {
     try {
@@ -104,6 +97,7 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
       await sendEmail({
         name: values.fullName,
         email: values.email,
+        phoneNumber: values.phoneNumber,
         subject: values.subject,
         message: values.description,
         consent: values.consent,
@@ -141,22 +135,26 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
   return (
     <div className={cn(formShellClassName, className)}>
       {showHeading && (
-        <ContactSectionHeading
-          title="Send us a message"
-          lead="Fill in the form and we'll get back to you as soon as we can."
-        />
+        <div className="mb-6">
+          <SectionHeading
+            title="Send us a message"
+            lead="Fill in the form and we'll get back to you as soon as we can."
+          />
+        </div>
       )}
 
       <Form {...form}>
         <form
           onSubmit={form.handleSubmit(onSubmit)}
           className="flex flex-col gap-4"
+          noValidate
+          aria-busy={isSubmitting}
         >
           <FormField
             control={form.control}
             name="fullName"
             render={({ field }) => (
-              <FormItem id={FIELD_ITEM_IDS.fullName}>
+              <FormItem id={FIELD_ITEM_IDS.fullName} className="gap-2">
                 <FormLabel className={formLabelClassName}>
                   {FIELD_NAMES.fullName}
                 </FormLabel>
@@ -165,10 +163,12 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
                     placeholder={PLACEHOLDERS.fullName}
                     className={CHECKOUT_FIELD_CLASS}
                     type={FIELD_TYPES.fullName}
+                    autoComplete="name"
+                    aria-required="true"
                     {...field}
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage role="alert" />
               </FormItem>
             )}
           />
@@ -177,7 +177,7 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
             control={form.control}
             name="email"
             render={({ field }) => (
-              <FormItem id={FIELD_ITEM_IDS.email}>
+              <FormItem id={FIELD_ITEM_IDS.email} className="gap-2">
                 <FormLabel className={formLabelClassName}>
                   Email address
                 </FormLabel>
@@ -186,10 +186,34 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
                     placeholder={PLACEHOLDERS.email}
                     className={CHECKOUT_FIELD_CLASS}
                     type={FIELD_TYPES.email}
+                    autoComplete="email"
+                    aria-required="true"
                     {...field}
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage role="alert" />
+              </FormItem>
+            )}
+          />
+
+          <FormField
+            control={form.control}
+            name="phoneNumber"
+            render={({ field }) => (
+              <FormItem id={FIELD_ITEM_IDS.phoneNumber} className="gap-2">
+                <FormLabel className={formLabelClassName}>
+                  Phone number (optional)
+                </FormLabel>
+                <FormControl>
+                  <Input
+                    placeholder={PLACEHOLDERS.phoneNumber}
+                    className={CHECKOUT_FIELD_CLASS}
+                    type="tel"
+                    autoComplete="tel"
+                    {...field}
+                  />
+                </FormControl>
+                <FormMessage role="alert" />
               </FormItem>
             )}
           />
@@ -198,14 +222,19 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
             control={form.control}
             name="subject"
             render={({ field }) => (
-              <FormItem id={FIELD_ITEM_IDS.subject}>
+              <FormItem id={FIELD_ITEM_IDS.subject} className="gap-2">
                 <FormLabel className={formLabelClassName}>Subject</FormLabel>
                 <Select
                   onValueChange={field.onChange}
                   value={field.value || undefined}
                 >
                   <FormControl className="w-full">
-                    <SelectTrigger className={selectTriggerClassName}>
+                    <SelectTrigger
+                      className={SELECT_CONTROL_CLASS}
+                      aria-required="true"
+                      onBlur={field.onBlur}
+                      ref={field.ref}
+                    >
                       <SelectValue placeholder="Select a topic" />
                     </SelectTrigger>
                   </FormControl>
@@ -217,7 +246,7 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
                     ))}
                   </SelectContent>
                 </Select>
-                <FormMessage />
+                <FormMessage role="alert" />
               </FormItem>
             )}
           />
@@ -226,17 +255,21 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
             control={form.control}
             name="description"
             render={({ field }) => (
-              <FormItem id={FIELD_ITEM_IDS.description}>
+              <FormItem id={FIELD_ITEM_IDS.description} className="gap-2">
                 <FormLabel className={formLabelClassName}>Message</FormLabel>
                 <FormControl>
                   <Textarea
                     placeholder={PLACEHOLDERS.description}
-                    className={textareaClassName}
+                    className={cn(
+                      CHECKOUT_FIELD_CLASS,
+                      "field-sizing-fixed resize-y",
+                    )}
                     rows={6}
+                    aria-required="true"
                     {...field}
                   />
                 </FormControl>
-                <FormMessage />
+                <FormMessage role="alert" />
               </FormItem>
             )}
           />
@@ -247,12 +280,14 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
             render={({ field }) => (
               <FormItem
                 id={FIELD_ITEM_IDS.consent}
-                className="mt-2 flex flex-row items-start space-x-3 space-y-0"
+                className="flex flex-row items-start space-x-3 space-y-0 gap-2"
               >
                 <FormControl>
                   <Checkbox
                     checked={field.value}
                     onCheckedChange={field.onChange}
+                    onBlur={field.onBlur}
+                    ref={field.ref}
                     className={CHECKOUT_CHECKBOX_CLASS}
                   />
                 </FormControl>
@@ -261,7 +296,7 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
                     I agree that LocalCityWalks may use my details to respond to
                     my message.
                   </FormLabel>
-                  <FormMessage />
+                  <FormMessage role="alert" />
                 </div>
               </FormItem>
             )}
@@ -270,11 +305,12 @@ const ContactForm = ({ showHeading = false, className }: ContactFormProps) => {
           <div className="mt-4">
             <Button
               type="submit"
-              variant="secondary"
+              variant="primary"
+              size="lg"
               className="w-full"
-              disabled={isSubmitting || !hasConsent}
+              disabled={isSubmitting}
             >
-              {isSubmitting ? "Sending..." : "Get in touch"}
+              {isSubmitting ? "Sending..." : "Send message"}
             </Button>
           </div>
         </form>
