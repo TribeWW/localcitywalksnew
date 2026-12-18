@@ -54,6 +54,8 @@ type NavSearchContextValue = {
   closePanel: (opts?: {
     restoreFocus?: boolean;
     leaveHomeFocused?: boolean;
+    /** Keep the typed query. Used when the hero field hands the same search to the navbar. */
+    preserveQuery?: boolean;
   }) => void;
   chooseRow: (row: SearchDestinationRow) => void;
   onFieldKeyDown: (
@@ -179,13 +181,13 @@ export function NavSearchProvider({
             : `${suggestionRows.length} suggestion${suggestionRows.length === 1 ? "" : "s"}`;
 
   const setOpenSafe = useCallback(
-    (next: boolean) => {
+    (next: boolean, opts?: { preserveQuery?: boolean }) => {
       openRef.current = next;
       setOpen(next);
       onOpenChange?.(next);
       if (!next) {
         openGenerationRef.current += 1;
-        setQuery("");
+        if (!opts?.preserveQuery) setQuery("");
         setActiveIndex(0);
       }
     },
@@ -230,9 +232,13 @@ export function NavSearchProvider({
   );
 
   const closePanel = useCallback(
-    (opts?: { restoreFocus?: boolean; leaveHomeFocused?: boolean }) => {
+    (opts?: {
+      restoreFocus?: boolean;
+      leaveHomeFocused?: boolean;
+      preserveQuery?: boolean;
+    }) => {
       const kind = restoreTriggerRef.current;
-      setOpenSafe(false);
+      setOpenSafe(false, { preserveQuery: opts?.preserveQuery });
       if (opts?.restoreFocus === false) return;
       requestAnimationFrame(() => {
         if (
@@ -271,7 +277,7 @@ export function NavSearchProvider({
     if (heroSearchInViewRef.current === heroSearchInView) return;
     heroSearchInViewRef.current = heroSearchInView;
     if (openRef.current && restoreTriggerRef.current === "homeField") {
-      closePanel({ restoreFocus: false });
+      closePanel({ restoreFocus: false, preserveQuery: true });
     }
   }, [heroSearchInView, closePanel]);
 

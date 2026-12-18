@@ -78,13 +78,35 @@ export function GuideGreetings({
 
   useEffect(() => {
     if (paused || hovering || focused) return;
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
 
-    const timer = window.setInterval(() => {
-      setActive((index) => (index + 1) % GUIDES.length);
-    }, CYCLE_MS);
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let timer: number | undefined;
 
-    return () => window.clearInterval(timer);
+    const stop = () => {
+      if (timer === undefined) return;
+      window.clearInterval(timer);
+      timer = undefined;
+    };
+
+    const start = () => {
+      if (timer !== undefined) return;
+      timer = window.setInterval(() => {
+        setActive((index) => (index + 1) % GUIDES.length);
+      }, CYCLE_MS);
+    };
+
+    const onMotionChange = (event: MediaQueryListEvent) => {
+      if (event.matches) stop();
+      else start();
+    };
+
+    if (!motionQuery.matches) start();
+    motionQuery.addEventListener("change", onMotionChange);
+
+    return () => {
+      stop();
+      motionQuery.removeEventListener("change", onMotionChange);
+    };
   }, [paused, hovering, focused]);
 
   useGSAP(
