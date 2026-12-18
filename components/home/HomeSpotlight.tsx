@@ -69,7 +69,7 @@ export default async function HomeSpotlight() {
             <div className="w-full">
               <CountryPills countries={featuredCountries} scrollOnMobile />
             </div>
-            <TextLink href="/tours" className="mt-2">
+            <TextLink href="/explore" className="mt-2">
               Browse all walking tours
             </TextLink>
           </div>
