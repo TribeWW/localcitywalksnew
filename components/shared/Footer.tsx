@@ -50,6 +50,30 @@ const paymentIcons = [
     name: "Stripe",
     src: "/vectors/Stripe.svg",
   },
+  {
+    name: "Amazon Pay",
+    src: "/vectors/amazon-pay.svg",
+  },
+  {
+    name: "Scalapay",
+    src: "/vectors/scalapay.svg",
+  },
+  {
+    name: "American Express",
+    src: "/vectors/amex.svg",
+  },
+  {
+    name: "Bancontact",
+    src: "/vectors/bancontact.svg",
+  },
+  {
+    name: "Discover",
+    src: "/vectors/discover.svg",
+  },
+  {
+    name: "Klarna",
+    src: "/vectors/klarna.svg",
+  },
 ];
 
 const SMILO_SRC = "/illustrations/smilo.svg";
