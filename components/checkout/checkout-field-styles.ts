@@ -27,10 +27,17 @@ const CHECKOUT_FIELD_FOCUS_CLASS =
   "focus:border-2 focus-visible:border-2 active:border-2 focus:border-foreground focus-visible:border-foreground active:border-foreground focus:ring-0 focus-visible:ring-0 active:ring-0";
 
 /** Input/textarea chrome for checkout contact fields. */
-export const CHECKOUT_FIELD_CLASS = cn(
-  "h-auto min-h-[44px] w-full border-2 border-border rounded-lg bg-white px-3.5 py-2.5 text-base font-normal text-foreground shadow-none",
-  CHECKOUT_FIELD_FOCUS_CLASS,
-);
+export const CHECKOUT_FIELD_CLASS = [
+  "min-h-11 h-auto w-full rounded-lg border border-border bg-white px-4 py-[9px] text-base font-normal text-foreground shadow-none outline-none",
+  "focus:border-brand-dark focus:ring-1 focus:ring-inset focus:ring-brand-dark",
+  "focus-visible:border-brand-dark focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-brand-dark",
+  "aria-invalid:border-destructive aria-invalid:ring-1 aria-invalid:ring-inset aria-invalid:ring-destructive",
+].join(" ");
+
+export const SELECT_CONTROL_CLASS = [
+  CHECKOUT_FIELD_CLASS,
+  "justify-between data-[state=open]:border-brand-dark data-[state=open]:ring-1 data-[state=open]:ring-inset data-[state=open]:ring-brand-dark",
+].join(" ");
 
 /** Checkbox focus ring aligned with checkout fields. */
 export const CHECKOUT_CHECKBOX_CLASS = cn(

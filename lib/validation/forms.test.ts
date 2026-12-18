@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { TourRequestSchema } from "@/lib/validation/forms";
+import { ContactSchema, TourRequestSchema } from "@/lib/validation/forms";
 
 const validBase = {
   fullName: "Jane Smith",
@@ -18,6 +18,44 @@ const validBase = {
   otherLanguage: "",
   consent: true,
 };
+
+const validContact = {
+  fullName: "Alex Walker",
+  email: "alex.walker@example.com",
+  subject: "General Inquiry",
+  description: "Hello there",
+  consent: true,
+};
+
+describe("ContactSchema", () => {
+  it("accepts a submission without a phone number", () => {
+    expect(ContactSchema.safeParse(validContact).success).toBe(true);
+    expect(
+      ContactSchema.safeParse({ ...validContact, phoneNumber: "" }).success,
+    ).toBe(true);
+    expect(
+      ContactSchema.safeParse({ ...validContact, phoneNumber: "   " }).success,
+    ).toBe(true);
+  });
+
+  it("accepts an international phone number with spaces", () => {
+    const result = ContactSchema.safeParse({
+      ...validContact,
+      phoneNumber: "+34 600 111 222",
+    });
+
+    expect(result.success).toBe(true);
+  });
+
+  it("rejects a phone number that is too short", () => {
+    const result = ContactSchema.safeParse({
+      ...validContact,
+      phoneNumber: "123",
+    });
+
+    expect(result.success).toBe(false);
+  });
+});
 
 describe("TourRequestSchema", () => {
   it("accepts mockup time, duration, and language values", () => {

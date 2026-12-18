@@ -23,6 +23,7 @@ interface EmailContent {
   subject: string;
   email: string;
   name: string;
+  phoneNumber?: string;
   message: string;
   consent: boolean;
 }
@@ -109,6 +110,9 @@ export async function sendEmail(data: EmailContent) {
           <p><strong>From:</strong> ${escapeHtml(data.name)} (${escapeHtml(
             data.email,
           )})</p>
+          <p><strong>Phone:</strong> ${escapeHtml(
+            data.phoneNumber?.trim() || "Not provided",
+          )}</p>
           <p><strong>Subject:</strong> ${escapeHtml(data.subject)}</p>
           <p><strong>Message:</strong></p>
           <p style="background: #f5f5f5; padding: 15px; border-radius: 5px;">${escapeHtml(

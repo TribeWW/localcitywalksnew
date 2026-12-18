@@ -59,5 +59,15 @@ describe("sendEmail", () => {
 
     expect(verifyMock).toHaveBeenCalledTimes(1);
     expect(sendMailMock).toHaveBeenCalledTimes(1);
+    expect(sendMailMock.mock.calls[0][0].html).toContain("Not provided");
+  });
+
+  it("includes a trimmed phone number when one is provided", async () => {
+    await sendEmail({
+      ...sampleContactEmail,
+      phoneNumber: "  +34 600 111 222  ",
+    });
+
+    expect(sendMailMock.mock.calls[0][0].html).toContain("+34 600 111 222");
   });
 });

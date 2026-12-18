@@ -12,6 +12,20 @@ export const ContactSchema = z.object({
   email: z.string().email({
     message: "Please enter a valid email address",
   }),
+  phoneNumber: z
+    .string()
+    .optional()
+    .refine(
+      (val) => {
+        if (!val || val.trim() === "") return true;
+        const phoneRegex = /^\+?[1-9]\d{6,14}$/;
+        return phoneRegex.test(val.replace(/\s/g, ""));
+      },
+      {
+        message:
+          "Please enter a valid phone number with country code (e.g., +1 234 567 8900)",
+      },
+    ),
   subject: z.string().min(3, {
     message: "Please select a topic",
   }),
