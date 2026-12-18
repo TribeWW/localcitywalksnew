@@ -175,7 +175,6 @@ export default function Navbar({
                       side="bottom"
                       sideOffset={8}
                       showArrow={false}
-                      className="bg-pearl-gray text-brand-dark"
                     >
                       {label}
                     </TooltipContent>
