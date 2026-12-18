@@ -56,23 +56,23 @@ const paymentIcons = [
   },
   {
     name: "Scalapay",
-    src: "/vectors/scalapay.svg",
+    src: "/vectors/Scalapay.svg",
   },
   {
     name: "American Express",
-    src: "/vectors/amex.svg",
+    src: "/vectors/Amex.svg",
   },
   {
     name: "Bancontact",
-    src: "/vectors/bancontact.svg",
+    src: "/vectors/Bancontact.svg",
   },
   {
     name: "Discover",
-    src: "/vectors/discover.svg",
+    src: "/vectors/Discover.svg",
   },
   {
     name: "Klarna",
-    src: "/vectors/klarna.svg",
+    src: "/vectors/Klarna.svg",
   },
 ];
 
