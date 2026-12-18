@@ -102,7 +102,25 @@ export function NavSearchCustomTour() {
   );
 }
 
-export function NavSearchHomeField() {
+/** Hero field: 48px on small screens, 56px from lg. Nav stays 40px. */
+const HERO_FIELD_SHELL = "h-12 p-1 lg:h-14 lg:p-2";
+const HERO_FIELD_INPUT = "pl-3 text-base lg:pl-2";
+
+export function NavSearchHomeField({
+  className,
+  inputId = "nav-search-home-input",
+  active = true,
+  shellClassName,
+  appearance = "nav",
+}: {
+  className?: string;
+  inputId?: string;
+  /** False while another field owns the shared panel (the hero field, until it scrolls away). */
+  active?: boolean;
+  shellClassName?: string;
+  /** Hero matches the homepage mockup field. Nav stays the compact 40px field. */
+  appearance?: "nav" | "hero";
+}) {
   const {
     open,
     triggerKind,
@@ -111,28 +129,39 @@ export function NavSearchHomeField() {
     listId,
     activeOptionId,
     panelAbove,
-    homeInputRef,
     desktopPanelRef,
-    desktopAnchorRef,
+    assignHomeInput,
+    assignDesktopAnchor,
     openPanel,
     onFieldKeyDown,
     suppressHomeOpenUntilGesture,
     setSuppressHomeOpenUntilGesture,
   } = useNavSearch();
-  const homeOpen = open && triggerKind === "homeField";
+  const homeOpen = active && open && triggerKind === "homeField";
+  const isHero = appearance === "hero";
+
+  const openHome = () => {
+    if (suppressHomeOpenUntilGesture) {
+      setSuppressHomeOpenUntilGesture(false);
+    }
+    if (!homeOpen) void openPanel("homeField");
+  };
 
   return (
     <div
-      ref={desktopAnchorRef}
-      className="relative hidden w-full max-w-[400px] flex-1 lg:block"
+      ref={active ? assignDesktopAnchor : undefined}
+      inert={active ? undefined : true}
+      className={
+        className ?? "relative hidden w-full max-w-[400px] flex-1 lg:block"
+      }
     >
-      <label className="sr-only" htmlFor="nav-search-home-input">
+      <label className="sr-only" htmlFor={inputId}>
         Search cities and countries
       </label>
-      <div className={FIELD_SHELL}>
+      <div className={cn(FIELD_SHELL, isHero && HERO_FIELD_SHELL, shellClassName)}>
         <input
-          ref={homeInputRef}
-          id="nav-search-home-input"
+          ref={active ? assignHomeInput : undefined}
+          id={inputId}
           type="search"
           role="combobox"
           aria-expanded={homeOpen}
@@ -144,18 +173,13 @@ export function NavSearchHomeField() {
           value={query}
           autoComplete="off"
           spellCheck={false}
-          className={cn(FIELD_INPUT, "pl-3")}
+          className={cn(FIELD_INPUT, isHero ? HERO_FIELD_INPUT : "pl-3")}
           onChange={(event) => {
             setSuppressHomeOpenUntilGesture(false);
             setQuery(event.target.value);
             if (!homeOpen) void openPanel("homeField");
           }}
-          onClick={() => {
-            if (suppressHomeOpenUntilGesture) {
-              setSuppressHomeOpenUntilGesture(false);
-            }
-            if (!homeOpen) void openPanel("homeField");
-          }}
+          onClick={openHome}
           onKeyDown={(event) => {
             if (
               suppressHomeOpenUntilGesture &&
@@ -167,6 +191,43 @@ export function NavSearchHomeField() {
             onFieldKeyDown(event, "homeField");
           }}
         />
+        {isHero && query ? (
+          <Button
+            type="button"
+            variant="subtle"
+            size="icon-sm"
+            aria-label="Clear search"
+            onMouseDown={(event) => event.preventDefault()}
+            onClick={() => setQuery("")}
+          >
+            <XIcon aria-hidden="true" />
+          </Button>
+        ) : null}
+        {isHero ? (
+          <>
+            <Button
+              type="button"
+              variant="primary"
+              size="icon"
+              className="lg:hidden"
+              aria-label="Search"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={openHome}
+            >
+              <SearchIcon aria-hidden="true" />
+            </Button>
+            <Button
+              type="button"
+              variant="primary"
+              size="default"
+              className="hidden lg:inline-flex"
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={openHome}
+            >
+              Search
+            </Button>
+          </>
+        ) : null}
       </div>
       {homeOpen ? (
         <div
@@ -179,6 +240,40 @@ export function NavSearchHomeField() {
           <NavSearchPanelBody />
         </div>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * Homepage hero field. Same panel as the nav field. The nav slot stays empty
+ * until this field scrolls out of view.
+ */
+export function NavSearchHeroField() {
+  const anchorRef = useRef<HTMLDivElement>(null);
+  const { heroSearchInView, setHeroSearchInView } = useNavSearch();
+
+  useEffect(() => {
+    const node = anchorRef.current;
+    if (!node) return;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        setHeroSearchInView(entry.isIntersecting);
+      },
+      { rootMargin: "-64px 0px 0px 0px" },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [setHeroSearchInView]);
+
+  return (
+    <div ref={anchorRef} data-hero-search className="w-full">
+      <NavSearchHomeField
+        active={heroSearchInView}
+        className="relative w-full"
+        inputId="hero-search-input"
+        appearance="hero"
+        shellClassName="shadow-lg"
+      />
     </div>
   );
 }
@@ -200,9 +295,9 @@ export function NavSearchExploreFilterField({
     listId,
     activeOptionId,
     panelAbove,
-    homeInputRef,
     desktopPanelRef,
-    desktopAnchorRef,
+    assignHomeInput,
+    assignDesktopAnchor,
     openPanel,
     onFieldKeyDown,
     suppressHomeOpenUntilGesture,
@@ -212,7 +307,7 @@ export function NavSearchExploreFilterField({
 
   return (
     <div
-      ref={desktopAnchorRef}
+      ref={assignDesktopAnchor}
       className={cn("relative hidden w-full lg:block", className)}
     >
       <label className="sr-only" htmlFor="explore-filter-search-input">
@@ -226,7 +321,7 @@ export function NavSearchExploreFilterField({
           <SearchIcon className="size-4" />
         </span>
         <input
-          ref={homeInputRef}
+          ref={assignHomeInput}
           id="explore-filter-search-input"
           type="search"
           role="combobox"

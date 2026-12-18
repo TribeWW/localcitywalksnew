@@ -3,13 +3,22 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { parseExploreCountryQuery } from "@/lib/explore/country-query";
+import {
+  exploreCountryHref,
+  parseExploreCountryQuery,
+} from "@/lib/explore/country-query";
 
 describe("parseExploreCountryQuery", () => {
   it("accepts one two letter code in any case", () => {
     expect(parseExploreCountryQuery("FR")).toBe("FR");
     expect(parseExploreCountryQuery("fr")).toBe("FR");
     expect(parseExploreCountryQuery(" Es ")).toBe("ES");
+  });
+
+  it("builds the explore country address nav search uses", () => {
+    expect(exploreCountryHref("fr")).toBe("/explore?country=FR");
+    expect(exploreCountryHref(" ES ")).toBe("/explore?country=ES");
+    expect(exploreCountryHref("France")).toBe("/explore");
   });
 
   it("rejects unknown shapes", () => {

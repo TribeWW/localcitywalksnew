@@ -68,6 +68,12 @@ type NavSearchContextValue = {
   showSuccessToast: boolean;
   setShowSuccessToast: (value: boolean) => void;
   triggerKind: TriggerKind;
+  /** True while the homepage hero field is on screen. The nav slot stays empty until it scrolls away. */
+  heroSearchInView: boolean;
+  setHeroSearchInView: (value: boolean) => void;
+  /** Assigns the live field. Ignores null so a field unmount cannot clear the field that just mounted. */
+  assignHomeInput: (node: HTMLInputElement | null) => void;
+  assignDesktopAnchor: (node: HTMLDivElement | null) => void;
 };
 
 const NavSearchContext = createContext<NavSearchContextValue | null>(null);
@@ -109,6 +115,7 @@ export function NavSearchProvider({
   const [suppressHomeOpenUntilGesture, setSuppressHomeOpenUntilGesture] =
     useState(false);
   const [triggerKind, setTriggerKind] = useState<TriggerKind>("explore");
+  const [heroSearchInView, setHeroSearchInViewState] = useState(true);
 
   const exploreBtnRef = useRef<HTMLButtonElement>(null);
   const homeInputRef = useRef<HTMLInputElement>(null);
@@ -116,6 +123,15 @@ export function NavSearchProvider({
   const phoneInputRef = useRef<HTMLInputElement>(null);
   const desktopPanelRef = useRef<HTMLDivElement>(null);
   const desktopAnchorRef = useRef<HTMLDivElement>(null);
+  const assignHomeInput = useCallback((node: HTMLInputElement | null) => {
+    if (node) homeInputRef.current = node;
+  }, []);
+  const assignDesktopAnchor = useCallback((node: HTMLDivElement | null) => {
+    if (node) desktopAnchorRef.current = node;
+  }, []);
+  const setHeroSearchInView = useCallback((value: boolean) => {
+    setHeroSearchInViewState(value);
+  }, []);
   const restoreTriggerRef = useRef<TriggerKind>("explore");
   /** Bumped on each open and every close so deferred open focus can be invalidated. */
   const openGenerationRef = useRef(0);
@@ -249,6 +265,15 @@ export function NavSearchProvider({
   useEffect(() => {
     if (menuOpen && open) setOpenSafe(false);
   }, [menuOpen, open, setOpenSafe]);
+
+  const heroSearchInViewRef = useRef(heroSearchInView);
+  useEffect(() => {
+    if (heroSearchInViewRef.current === heroSearchInView) return;
+    heroSearchInViewRef.current = heroSearchInView;
+    if (openRef.current && restoreTriggerRef.current === "homeField") {
+      closePanel({ restoreFocus: false });
+    }
+  }, [heroSearchInView, closePanel]);
 
   const pathnameRef = useRef(pathname);
   useEffect(() => {
@@ -420,6 +445,10 @@ export function NavSearchProvider({
     showSuccessToast,
     setShowSuccessToast,
     triggerKind,
+    heroSearchInView,
+    setHeroSearchInView,
+    assignHomeInput,
+    assignDesktopAnchor,
   };
 
   return (
