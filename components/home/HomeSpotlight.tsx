@@ -63,7 +63,7 @@ export default async function HomeSpotlight() {
             cardsWidgetUpdate={cardsWidgetUpdateEnabled}
           />
           <div className="mt-12 flex flex-col items-center gap-4">
-            <p className="m-0 text-base text-text-muted">
+            <p className="m-0 text-base text-muted-foreground">
               Not sure where yet? Browse by country.
             </p>
             <div className="w-full">

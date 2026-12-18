@@ -42,15 +42,15 @@ export function CountryPills({
                 <img
                   src={country.flagIconUrl}
                   alt=""
-                  width={18}
-                  height={18}
+                  width={24}
+                  height={24}
                   aria-hidden
-                  className="size-[18px] shrink-0 rounded-full object-cover"
+                  className="size-[24px] shrink-0 rounded-full object-cover"
                 />
               ) : (
                 <span
                   aria-hidden
-                  className="size-[18px] shrink-0 rounded-full border border-border bg-pearl-gray"
+                  className="size-[24px] shrink-0 rounded-full border border-border bg-pearl-gray"
                 />
               )}
               {country.country}
